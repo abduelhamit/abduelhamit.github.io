@@ -553,7 +553,7 @@ blastem out/release/rom.bin &gt;/dev/null</code></pre>
 blastem out/release/rom.bin &gt;/dev/null</code></pre>
         </div>
       </li>
-      <li>In BlastEm, the default key bindings put the oscilloscope on <kbd>o</kbd>, VGM logging on <kbd>m</kbd> and the debugger on <kbd>u</kbd>. BlastEm 1.0.0 also plays VGM files directly, so you can A/B Furnace's <code>sketch.vgm</code> against the ROM.</li>
+      <li>In BlastEm, the default key bindings put the oscilloscope on <kbd>o</kbd>, VGM logging on <kbd>m</kbd> and the debugger on <kbd>u</kbd>. BlastEm 1.0.0 also plays VGM files directly, so you can A/B Furnace's <code>sketch.vgm</code> against the ROM. A CORE cart's VGM player can do the same on the console.</li>
       <li>Open the same ROM in ares. Then run the whole test loop at both rates.</li>
     </ol>
 
@@ -796,30 +796,44 @@ WAV  sfx_hit    <span class="s">"sfx/hit.wav"</span>     XGM2</code></pre>
   <h2>Hardware and testing</h2>
 
   <h3 id="board">Your console: PAL Model 1</h3>
-  <p>Console Artisan's reference lists four Model 1 boards in PAL markets. All of them have the discrete YM2612. VA7, which moved the FM core into an ASIC (a YM3438), is listed only for North America, Japan, Brazil and Taiwan. No PAL VA7 is documented, so your console almost certainly has the discrete chip.</p>
+  <p>Four Model 1 boards were sold in PAL markets. VA7, which moved the FM core into an ASIC (a YM3438), shipped only in Brazil, Japan, North America and Taiwan, so there is no PAL VA7. Your console has the discrete YM2612, and VA3 through VA6.8 all use the same audio circuit, so for sound it hardly matters which of the four you have.</p>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Board</th><th>License screen (TMSS)</th><th>EXT port</th><th>FM chip</th><th>Notes</th></tr></thead>
+      <thead><tr><th>Board</th><th>License screen (TMSS)</th><th>EXT port</th><th>Notes</th></tr></thead>
       <tbody>
-        <tr><td>VA4</td><td>no</td><td>yes</td><td>discrete YM2612</td><td>most PAL "High Definition Graphics, Stereo Sound" units</td></tr>
-        <tr><td>VA6</td><td>yes</td><td>yes</td><td>discrete YM2612</td><td>first board with TMSS</td></tr>
-        <tr><td>VA6.5</td><td>yes</td><td>no, blank rear panel</td><td>discrete YM2612</td><td>the most common PAL Model 1</td></tr>
-        <tr><td>VA6.8</td><td>yes (every board after VA6)</td><td>no, "like VA6.5"</td><td>discrete YM2612</td><td>PAL only; silkscreen reads "V6.8"; rear audio reportedly missing (below)</td></tr>
+        <tr><td>VA4</td><td>no</td><td>yes</td><td>most, not all, PAL units with "High Definition Graphics - Stereo Sound" above the slot</td></tr>
+        <tr><td>VA6</td><td>yes</td><td>yes</td><td>the earliest European board with TMSS; extremely uncommon in PAL, only some Japan-built 1992 units</td></tr>
+        <tr><td>VA6.5</td><td>yes</td><td>no, blank rear panel</td><td>"the most common version of the PAL model 1"; dropped the slot blurb</td></tr>
+        <tr><td>VA6.8</td><td>yes</td><td>no</td><td>1993, PAL only, the rarest: made for a few weeks in April 1993; silkscreen reads "V6.8"; most units lack rear audio (below)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The label on the bottom gives a first guess. It's only a rough guide because case swaps happen, so check it against the other clues:</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Board</th><th>Model number</th><th>Serial starts with</th></tr></thead>
+      <tbody>
+        <tr><td>VA4</td><td>1600-xx</td><td>40e, 40f, 41e, 110, 120</td></tr>
+        <tr><td>VA6</td><td>1600-05 (UK) or 1600-18 (Germany)</td><td>A20, Q20</td></tr>
+        <tr><td>VA6.5</td><td>1601-xx; France's 1601-09 is always VA6.5</td><td>120, 130, 220, 420, 430, A20, Q20</td></tr>
+        <tr><td>VA6.8</td><td>1601-xx</td><td>130</td></tr>
       </tbody>
     </table>
   </div>
   <p><strong>Identify yours</strong> without tools first:</p>
   <ol>
+    <li>Read the model number and serial prefix off the label and look them up above.</li>
+    <li>Look above the cartridge slot. "High Definition Graphics - Stereo Sound" points to a VA4.</li>
     <li>Boot a game. No license screen means VA4. A "PRODUCED BY OR UNDER LICENSE FROM SEGA…" screen means VA6 or later.</li>
-    <li>Look at the rear. An EXT port means VA6; a blanked-off panel means VA6.5 or VA6.8.</li>
-    <li>The PCB silkscreen ("VA<em>n</em>", or "V6.8") is definitive if you need to tell VA6.5 from VA6.8. The serial number on the label won't tell you.</li>
+    <li>Look at the rear. An EXT port with a license screen means VA6, which is rare in PAL. A blanked-off panel means VA6.5 or VA6.8.</li>
+    <li>If you still need to tell VA6.5 from VA6.8, the PCB silkscreen ("VA<em>n</em>", or "V6.8") is definitive.</li>
   </ol>
 
   <h3>The ladder effect</h3>
   <p>The discrete YM2612's 9-bit DAC distorts near zero crossings, the "ladder effect". It's most audible on quiet notes and fades, and it applies to everything the chip outputs, PCM included. Console Artisan's advice: "This grit on quiet sounds is original and expected." Preview it with Furnace's chip type YM2612 and BlastEm's Model 1 settings, and make your final decisions about quiet passages on the console.</p>
 
   <h3>Audio out</h3>
-  <p>Stereo comes only from the <strong>front headphone jack</strong>, with its volume slider. The rear DIN carries mono. ConsoleMods reports that VA6.8 boards left the factory without capacitor C30, leaving no rear audio unless bodged; Console Artisan relays this without having corroborated it. Either way, do all listening, and every panning check, through the headphone jack.</p>
+  <p>Stereo comes only from the <strong>front headphone jack</strong>, with its volume slider. The rear DIN carries mono. On most VA6.8 units capacitor C30 was left out, so they have no mono audio out in stock form; later units carry a factory bodge wire from C30 to C31 that fixes it. Do all listening, and every panning check, through the headphone jack.</p>
 
   <h3 id="clock">Your region switch and the clock</h3>
   <p>Every chip in the console is clocked from one oscillator: 53.203424 MHz on PAL boards, 53.693175 MHz on NTSC boards, a difference of about 0.9%. A region switch changes the 50/60 Hz mode and the region the console reports. Unless your mod also added an NTSC oscillator, which is worth checking on the board, your console keeps its PAL clock in every mode. In 60 Hz mode it then runs about 0.9% slower and plays about 16 cents lower than an NTSC console or an emulator set to NTSC. That's the crystal, not your code. For sound, NTSC-US and NTSC-J behave the same.</p>
@@ -827,19 +841,22 @@ WAV  sfx_hit    <span class="s">"sfx/hit.wav"</span>     XGM2</code></pre>
   <h3 id="cart">Flash cart</h3>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Cart</th><th>Price (verify)</th><th>Getting a ROM onto it</th><th>Pick it if</th></tr></thead>
+      <thead><tr><th>Cart</th><th>Price on 2026-11-29</th><th>Getting a ROM onto it</th><th>Built-in music player</th><th>Pick it if</th></tr></thead>
       <tbody>
-        <tr><td><strong>Mega EverDrive X3</strong></td><td>about $39 list</td><td>microSD; no USB upload</td><td>you want the cheapest cart that works. Recommended.</td></tr>
-        <tr><td>Mega EverDrive CORE</td><td>about $99 (launch price, January 2025)</td><td>microSD, or USB with <a href="https://github.com/krikzz/edlink">edlink</a></td><td>swapping the card on every build gets old</td></tr>
+        <tr><td><strong>Mega EverDrive X3</strong></td><td>$39 list, $31.20 in the current 20% Christmas sale</td><td>microSD up to 32 GB, ROMs up to 7 MB (56 Mbit); no USB</td><td>GYM and TFC only, no VGM</td><td>you want the cheapest cart that works. Recommended.</td></tr>
+        <tr><td>Mega EverDrive CORE</td><td>$99 list, $79.20 on sale</td><td>microSD, or the "USB port for development" with <a href="https://github.com/krikzz/edlink">edlink</a></td><td>VGM, GYM and TFC</td><td>swapping the card on every build gets old</td></tr>
       </tbody>
     </table>
   </div>
-  <p>Both are made by Krikzz, so buy from Krikzz or an authorized reseller. edlink supports the EverDrive PRO and CORE series and needs Mono on macOS. Unzip the latest build from the repo's <code>dist</code> folder; running it with no arguments lists its commands. A copy to the SD card, using the syntax from the repo's samples:</p>
+  <p>Both are made by Krikzz, so buy from Krikzz or an authorized reseller. Sega Retro also lists the X5 ($59) and the PRO ($199); neither adds anything this course needs. A bonus of the CORE: its VGM player lets you hear a Furnace export on the console straight from the SD card, before you build a ROM. The X3 can't do that.</p>
+  <p>edlink supports the EverDrive PRO and CORE series and needs the Mono runtime on macOS. Release builds are in the repo's <code>dist</code> folder.</p>
   <div class="code">
     <div class="code-head"><span>zsh · CORE only</span><button class="copy" type="button" aria-label="Copy the edlink commands">Copy</button></div>
 <pre><code>brew install mono
-mono edlink.exe                                                  <span class="c"># lists commands</span>
-mono edlink.exe cp --src out/release/rom.bin --dst "sd:rom.bin"</code></pre>
+mono edlink.exe run --file out/release/rom.bin                   <span class="c"># upload over USB and run</span>
+mono edlink.exe usbrd --print                                    <span class="c"># print what your ROM sends over USB</span>
+mono edlink.exe cp --src out/release/rom.bin --dst "sd:rom.bin"  <span class="c"># copy to the SD card</span>
+mono edlink.exe reset                                            <span class="c"># reset the console</span></code></pre>
   </div>
 
   <h3>Where to test</h3>
@@ -950,7 +967,7 @@ mono edlink.exe cp --src out/release/rom.bin --dst "sd:rom.bin"</code></pre>
     <li><strong>Check the loop seam in the ROM, not in Furnace.</strong> Keep VGM loop on. If the seam is wrong, the export's "loop trail" setting is the first thing to try.</li>
     <li><strong>Stay off PCM channel 1 for SFX</strong> unless you mean to cut the drums.</li>
     <li><strong>Reset after flipping the region switch.</strong> XGM2 works out its tempo ratio when a track loads.</li>
-    <li><strong>Pan checks need the headphone jack.</strong> The rear output is mono, and on VA6.8 possibly absent.</li>
+    <li><strong>Pan checks need the headphone jack.</strong> The rear output is mono, and missing on most VA6.8 units.</li>
     <li><strong>The grit is the console.</strong> The ladder effect is expected on your board. Mix with it, don't try to fix it.</li>
   </ol>
 </section>
@@ -988,10 +1005,14 @@ mono edlink.exe cp --src out/release/rom.bin --dst "sd:rom.bin"</code></pre>
   <h3>Hardware</h3>
   <ul class="sources">
     <li><a href="https://consoleartisan.com/reference/genesis/">Console Artisan: Genesis reference</a>: board revisions and regions, TMSS, EXT port, discrete versus integrated FM, the ladder effect, audio outputs.</li>
-    <li><a href="https://consolemods.org/wiki/Genesis:Motherboard_Differences">ConsoleMods: Motherboard Differences</a> and <a href="https://segaretro.org/Sega_Mega_Drive/Hardware_revisions">Sega Retro: Hardware revisions</a>: could not be loaded (see below).</li>
+    <li><a href="https://consolemods.org/wiki/Genesis:Motherboard_Differences">ConsoleMods: Motherboard Differences</a>: PAL boards and their features, VA7's markets, the shared VA3–VA6.8 audio circuit, VA6.8's missing C30 and the factory bodge, model numbers and serial prefixes.</li>
+    <li><a href="https://consolemods.org/wiki/Genesis:Buying_Guide">ConsoleMods: Buying Guide</a>: VA6.5 as "the most common version of the PAL model 1", the slot blurb.</li>
+    <li><a href="https://segaretro.org/Sega_Mega_Drive/Hardware_revisions">Sega Retro: Hardware revisions</a>: VA6 as the earliest European revision with TMSS.</li>
     <li><a href="https://retrotechwiki.com/Sega_Mega_Drive_/_Genesis_(Model_1)_Troubleshooting_Guide">RetroTechWiki: Model 1 troubleshooting</a>: oscillator frequencies, mono DIN.</li>
     <li><a href="https://gendev.spritesmind.net/forum/viewtopic.php?t=1883">SpritesMind: YM2612 information thread</a>: "There's a 0.9% difference" between PAL and NTSC clocks.</li>
-    <li><a href="https://krikzz.com/our-products/cartridges/mega-everdrive-x3.html">Krikzz: Mega EverDrive X3</a>, <a href="https://krikzz.com/our-products/cartridges/mega-everdrive-core.html">Mega EverDrive CORE</a>, <a href="https://segaretro.org/Mega_EverDrive">Sega Retro: Mega EverDrive</a>, <a href="https://github.com/krikzz/edlink">krikzz/edlink</a> (PRO and CORE, Mono on macOS, command samples).</li>
+    <li><a href="https://krikzz.com/our-products/cartridges/mega-everdrive-x3.html">Krikzz: Mega EverDrive X3</a> and <a href="https://krikzz.com/our-products/cartridges/mega-everdrive-core.html">Mega EverDrive CORE</a>: prices, storage, ROM size, USB, built-in players.</li>
+    <li><a href="https://segaretro.org/Mega_EverDrive">Sega Retro: Mega EverDrive</a>: the lineup and list prices (X3 $39, launched at $49 in 2016; X5 $59; X7 discontinued; PRO $199; CORE $99, launched 2025-01-20).</li>
+    <li><a href="https://github.com/krikzz/edlink">krikzz/edlink</a>: PRO and CORE support, Mono on macOS, release builds in <code>dist</code>; the <code>run</code>, <code>usbrd</code>, <code>cp</code> and <code>reset</code> commands from <code>edlink/Cli/Cli.cs</code> and <code>CliHandlerCmd.cs</code>.</li>
   </ul>
   <h3>Style reference</h3>
   <ul class="sources">
@@ -1004,9 +1025,6 @@ mono edlink.exe cp --src out/release/rom.bin --dst "sd:rom.bin"</code></pre>
     <div class="box-title">Could not confirm</div>
     <ul>
       <li><strong>All code and commands.</strong> Nothing was compiled or run.</li>
-      <li><strong>ConsoleMods and Sega Retro were unreachable</strong> (HTTP 403 and bot protection), so these rest on other sources or not at all: that serial numbers don't identify the board (no source I could read); VA6.8's missing rear audio (only relayed by Console Artisan, which hasn't corroborated it); "no PAL VA7" (Console Artisan simply doesn't list one).</li>
-      <li><strong>Cart prices for November 2026.</strong> Krikzz's site rate-limited every request. $39 for the X3 and $99 for the CORE come from search-indexed pages; the X3 figure may be years old. That the X3 has no USB port isn't stated by any source I could read.</li>
-      <li><strong>The edlink command to load and run a ROM over USB.</strong> Only the SD copy syntax appears in its samples.</li>
       <li><strong>BlastEm details</strong> (keys <kbd>o</kbd>, <kbd>m</kbd>, <kbd>u</kbd>; the System Settings names; the "Gen/MD 1 VA6" model) come from the repository's current tip, not the 1.0.0 release. Whether that model reproduces the ladder effect is unconfirmed.</li>
       <li><strong>The region mod's clock.</strong> Whether your mod added an NTSC oscillator depends on your console. The 16-cent figure is arithmetic from the two published clock rates.</li>
       <li><strong>Instrument starting points, the song form and the SFX ideas</strong> are suggestions, not tested patches.</li>
