@@ -295,7 +295,8 @@ footer { margin-top: 56px; padding-top: 14px; border-top: 1px solid var(--border
     <tr><td>6</td><td><a href="#m7">7</a></td><td>Every milestone ROM checked on your console at both rates (buffer week)</td></tr>
   </tbody>
 </table></div>
-<p>At the end you have about 1,100 lines of source: roughly 700 for the driver, the rest macros, patches
+<p>At the end you have about 1,300 lines of source, comments included: about 850 for the driver, 130 for
+  the boot code and demo loop in <code>main.asm</code>, and about 300 for the macros, note names, patches
   and the song.</p>
 </section>
 
@@ -371,10 +372,16 @@ cp "$(brew --prefix blastem)/libexec/default.cfg" ~/.config/blastem/blastem.cfg
 #   default_region E      force_region on     -&gt; a 50 Hz PAL console
 #   default_region U      force_region off    -&gt; back to 60 Hz (the default)
 #   ram_init random                           -&gt; RAM starts as garbage, like real hardware
+#   model md1va6                              -&gt; a VA6 board with TMSS (the default md1va3 has none)
 # Default keys: u debugger, o oscilloscope, m VGM log on/off, Tab soft reset, F5 reload ROM.
 # VGM logs land in $HOME as blastem_YYYYMMDD_HHMMSS.vgm (vgm_path, vgm_template).</code></pre></figure>
-<p>In ares, load <code>rom.bin</code> from its menu. ares lets you pick the console region, but I could not
-  confirm the exact menu path in v148.</p>
+<p>Set the model too. BlastEm's default, <code>md1va3</code>, has no TMSS (its <code>systems.cfg</code> says
+  <code>tmss off</code>), so a ROM that skips the <code>'SEGA'</code> write still boots there.
+  <code>md1va6</code> has <code>tmss on</code>, so milestone 1's TMSS check can fail in BlastEm too. Change
+  the <code>model</code> line in the top-level <code>system</code> section, not the one inside
+  <code>sms</code>.</p>
+<p>In ares, load <code>rom.bin</code> from its menu and pick the console region under Boot Options →
+  Region Preference.</p>
 </section>
 
 <section id="architecture">
@@ -789,9 +796,11 @@ YmInit:     moveq   #0,d1
             rts
 
 ; Z80Load: a0 = Z80 program in ROM, d0.w = its length (1-8192). Leaves the Z80 running it.
-; Order from Charles MacDonald's notes: run, request bus, copy, reset, release bus, run.
-Z80Load:    move.w  #$100,(Z80_RESET).l
-            z80_stop
+; Order from Plutiedev: reset, request bus, release reset, copy, reset, release bus, run.
+Z80Load:    move.w  #0,(Z80_RESET).l    ; reset first, so the Z80 never runs what is in its RAM
+            move.w  #$100,(Z80_BUSREQ).l ; request the bus while the Z80 is still in reset
+            move.w  #$100,(Z80_RESET).l ; out of reset, it hands over the bus instead of running code
+            z80_stop                    ; wait for the grant (Z80 RAM is unreachable during reset)
             lea     (Z80_RAM).l,a3
             subq.w  #1,d0
 .copy:      move.b  (a0)+,(a3)+         ; byte writes only
@@ -881,9 +890,14 @@ hexdump -C "$(ls -t ~/blastem_*.vgm | head -1)" | less
 </ul>
 <div class="done"><span class="label-done">Done when</span>
   <ul>
-    <li>BlastEm plays a steady A4 at 60 Hz and at 50 Hz (same pitch: the frame rate does not matter yet).</li>
+    <li>BlastEm plays a steady A4 at 60 Hz and at 50 Hz. At 50 Hz BlastEm also switches to the PAL master
+      clock, so the note sounds about 16 cents (0.9%) lower there. On your console the pitch stays the same
+      at both rates unless your mod switches the oscillator (see <a href="#hardware">the region switch</a>).</li>
     <li>The VGM log contains your 33 part I writes for the note, byte for byte.</li>
-    <li>Your hand-computed bytes match the playground's export.</li>
+    <li>Your hand-computed bytes match the playground's export. The export covers channel 1 on part I
+      only: <code>$30</code>–<code>$9C</code> in operator order (<code>$30</code>, <code>$38</code>,
+      <code>$34</code>, <code>$3C</code> …), then <code>$B0</code> and <code>$B4</code>. <code>$A4</code>,
+      <code>$A0</code> and <code>$28</code> are not in it, so check those three by hand.</li>
   </ul>
 </div>
 </article>
@@ -899,8 +913,8 @@ hexdump -C "$(ls -t ~/blastem_*.vgm | head -1)" | less
   C5 (523.25 Hz) is 214. Volume is attenuation in 2 dB steps: <code>%1 cc 1 aaaa</code>, 0 loudest,
   15 off. The noise channel takes one byte <code>%1110 0fmm</code>: f = 1 for white noise, mm = shift
   rate.</p>
-<p>The VBlank handler now counts frames and calls a small demo. It also reads bit 6 of the version register
-  to learn whether this console runs at 50 Hz; milestone 3 needs that.</p>
+<p>The VBlank handler now counts frames and calls a small demo. At boot, <code>EntryPoint</code> reads bit 6
+  of the version register to learn whether this console runs at 50 Hz; milestone 3 needs that.</p>
 <figure class="code"><figcaption><span class="file">main.asm</span><span class="note">changes</span></figcaption><pre><code data-lang="asm">; main.asm, milestone 2 changes
 
 ; 1. In EntryPoint, right after the .clrram loop: remember the frame rate.
@@ -1564,7 +1578,9 @@ Song_Hats:  inst    E_HAT
 </ul>
 <div class="done"><span class="label-done">Done when</span>
   <ul>
-    <li>The phrase sounds identical at 60 Hz and 50 Hz, and 10 passes take 48 s on both.</li>
+    <li>The phrase keeps the same tempo at 60 Hz and 50 Hz, and 10 passes take 48 s on both. In BlastEm it
+      sounds about 16 cents lower at 50 Hz (the PAL clock); on your console the pitch stays the same unless
+      your mod switches the oscillator.</li>
     <li>The slide changes pitch without a new attack.</li>
     <li>Your hand-encoded bytes match <code>main.lst</code>.</li>
   </ul>
@@ -1579,10 +1595,14 @@ Song_Hats:  inst    E_HAT
 <h4>The song</h4>
 <p>An original piece in C minor at 150 BPM, a techno/rock fusion: an acid FM bass, looping FM guitar
   riffs, a synth lead carrying the melody, and in milestone 5 PCM drums and a shout you record yourself.
-  The main loop is 8 bars over <strong>| Cm | Cm | Ab | Bb | Cm | Eb | Ab | G |</strong>.</p>
+  The main loop is 8 bars over <strong>| Cm | Cm | Ab | Bb | Cm | Eb | Ab | G |</strong>. The last chord
+  is G major, which uses B instead of C minor's Bb. It is the major fifth chord (V) of C harmonic minor,
+  the minor scale with its seventh note raised; that B pulls up to the C at the top of the loop.</p>
 <p>Style reference: the <em>Sonic Free Riders</em> (2010) soundtrack, with its background score by
-  Tomonori Sawada and Koji Sakurai: techno and alternative dance with rock, 303-style acid lines,
-  industrial beats, guitar riffs looping under synth leads. Its theme song "Free" runs at about 150 BPM.
+  Tomonori Sawada and Koji Sakurai. Start with two stage themes: Original Sound Version hears "303 sounds,
+  driving percussion, and trancey synth lines" in "Theme of Metal City", and VGMOnline credits it and
+  "Theme of Magma Rift" with "harder industrial beats". The rock side, guitar riffs looping under synth
+  leads, is this course's own target sound. The game's theme song "Free" runs at about 150 BPM.
   Use the game only as a reference for style. Do not transcribe its melodies or use its samples; the melody
   below is new.</p>
 <h4>Arrangement within the limits</h4>
@@ -1600,6 +1620,11 @@ Song_Hats:  inst    E_HAT
   <li><strong>One pattern, many chords.</strong> The <code>chords</code> macro calls a one-bar pattern once
     per bar with <code>trans</code> set for each chord. The arpeggio uses root, fifth and octave only, so it
     fits the major and the minor chords alike.</li>
+  <li><strong>Known clashes.</strong> The bass and guitar patterns contain Eb, the note that makes C minor
+    minor. In the bass and the left guitar, <code>trans</code> moves it to B on Ab, Db on Bb, Gb on Eb and
+    Bb on G: each time the note that turns that major chord minor. Some of them rub against the lead too:
+    in bar 7 the bass plays B1 under the lead's C5 (ticks 24–30), in bar 6 Gb2 under F4 (ticks 84–90).
+    Fixing that is an exercise below.</li>
 </ul>
 <h4>Computing a patch by hand</h4>
 <p>Take the bass's operator 4 row from <code>patches.asm</code>. Each byte packs fields from the
@@ -1849,6 +1874,10 @@ Song_Hats:  inst    E_HAT
   <li>Add an LFO command (<code>$22</code> on, PMS in <code>$B4</code>) and give the lead a slow
     vibrato.</li>
   <li>Change the lead to algorithm 4 and recompute its carriers.</li>
+  <li>Fix the clashes: write major-chord versions of <code>.acid</code> and <code>.riff</code> that play E
+    (or the root) where the originals play Eb, so that <code>trans</code> turns it into each chord's own
+    major third, and call them in bars 3, 4, 6, 7 and 8 instead of letting
+    <code>chords</code> reuse the minor patterns. Listen to bars 6 and 7 before and after.</li>
 </ul>
 <div class="done"><span class="label-done">Done when</span>
   <ul>
@@ -1872,8 +1901,10 @@ Song_Hats:  inst    E_HAT
   <li><strong>Timing by counting cycles.</strong> The play loop takes 101 + 16 × <code>DELAY</code>
     T-states per sample. With <code>DELAY</code> = 14 that is 325 T-states: 3,579,545 / 325 = 11,014 Hz on
     NTSC, 10,914 Hz on PAL. Each read through the bank window waits for the 68000's bus, about 3.3 Z80
-    cycles on average according to Kabuto's hardware notes, so expect roughly 10.9 kHz on NTSC. Convert
-    samples to 11,025 Hz and they play about 1% slow and low; exercise 1 measures the real rate.</li>
+    cycles on average according to Kabuto's hardware notes, which costs about 1%. On top of that, the Z80
+    stands still while <code>SoundFrame</code> holds the bus (the cost, below), which slows it by a few
+    percent more, depending on how busy the frame is. Convert samples to 11,025 Hz and they play a few
+    percent slow and low; exercise 1 measures the real rate.</li>
   <li><strong>Reaching ROM.</strong> The Z80 sees 32 KB of 68000 space at <code>$8000</code>–<code>$FFFF</code>.
     Bits 23–15 of the address pick the window: write them one at a time to bit 0 of <code>$6000</code>,
     A15 first, nine writes in all. When the pointer runs past <code>$FFFF</code>, the player moves to the
@@ -1887,22 +1918,33 @@ Song_Hats:  inst    E_HAT
     would land in the wrong register. So the Z80 writes only data bytes, and the 68000 puts the latch back
     on <code>$2A</code> at the end of every frame (<code>YmRelatch</code>).</li>
   <li><strong>The cost.</strong> While <code>SoundFrame</code> holds the bus, the Z80 stands still and the
-    DAC holds its last value. A few dozen YM2612 writes per frame stall it for a few samples, a slight
-    roughness the emulator may not show.</li>
+    DAC holds its last value. <code>SoundFrame</code> holds it for all of its work, not just the YM2612
+    writes: a few samples on a quiet frame, more than a dozen on a busy one. That is a slight roughness the
+    emulator may not show, and a slowdown of a few percent.</li>
 </ul>
 <h4>Making the samples (one time)</h4>
-<p>You need three sounds: a kick, a snare, and a shout. Record the shout with QuickTime Player or Voice
-  Memos, trim the silence, and keep it under about 1 s. The DAC voice plays one sample at a time, so beats
+<p>You need three sounds: a kick, a snare, and a shout. Both scripts synthesize the kick and the snare
+  from formulas, so no one else's samples or licenses are involved. Record the shout with QuickTime Player
+  or Voice Memos (both save <code>.m4a</code>; name it <code>shout.m4a</code>), trim the silence, and keep
+  it under about 1 s. The DAC voice plays one sample at a time, so beats
   2 and 4 use a kick and a snare mixed into one sample.</p>
 <figure class="code"><figcaption><span class="file">samples_ffmpeg.sh</span><span class="note">with ffmpeg</span></figcaption><pre><code data-lang="sh">cd ~/genesis-asm
+# Kick and snare made from formulas, so no one else's license applies: a falling, fading sine and a fading noise burst.
+ffmpeg -f lavfi -i "aevalsrc=sin(2*PI*(50*t+3*(1-exp(-t/0.03))))*exp(-t/0.15):d=0.4" kick.wav   # 150 Hz down to 50 Hz
+ffmpeg -f lavfi -i "aevalsrc=(2*random(0)-1)*exp(-t/0.05):d=0.25" snare.wav
 # Mono, 11025 Hz, raw unsigned 8-bit: the format the Z80 player streams to the DAC.
 ffmpeg -i kick.wav  -ac 1 -ar 11025 -c:a pcm_u8 -f u8 kick.raw
 ffmpeg -i shout.m4a -ac 1 -ar 11025 -c:a pcm_u8 -f u8 shout.raw
 # One DAC voice cannot play a kick and a snare at once, so premix them for beats 2 and 4.
 ffmpeg -i kick.wav -i snare.wav -filter_complex amix=inputs=2 -ac 1 -ar 11025 -c:a pcm_u8 -f u8 ksnare.raw
+# A 1 kHz test tone for measuring the player's real rate (exercise 1):
+ffmpeg -f lavfi -i sine=frequency=1000:duration=2 -ac 1 -ar 11025 -c:a pcm_u8 -f u8 tone.raw
 ls -l *.raw                             # bytes = samples; each must stay under 65536</code></pre></figure>
 <figure class="code"><figcaption><span class="file">samples_sox.sh</span><span class="note">or with sox</span></figcaption><pre><code data-lang="sh">cd ~/genesis-asm
 # The same with sox (it reads WAV and AIFF, not m4a).
+afconvert -f WAVE -d LEI16 shout.m4a shout.wav     # macOS's built-in converter turns the m4a into WAV
+sox -n -r 44100 -c 1 kick.wav  synth 0.4 sine 150/50 fade 0 0.4 0.4      # synthesized kick: falling, fading sine
+sox -n -r 44100 -c 1 snare.wav synth 0.25 whitenoise fade 0 0.25 0.25    # synthesized snare: fading noise burst
 sox kick.wav  -r 11025 -c 1 -b 8 -e unsigned-integer -t raw kick.raw
 sox shout.wav -r 11025 -c 1 -b 8 -e unsigned-integer -t raw shout.raw norm -1
 sox -m kick.wav snare.wav -r 11025 -c 1 -b 8 -e unsigned-integer -t raw ksnare.raw   # same input rate needed
@@ -2681,7 +2723,10 @@ RomEnd:</code></pre></figure>
   the X3. If you later want to upload over USB, the CORE works with edlink, which runs on macOS with Mono:</p>
 <figure class="code"><figcaption><span class="file">edlink.sh</span><span class="note">CORE only</span></figcaption><pre><code data-lang="sh"># Mega EverDrive CORE only (the X3 has no USB). edlink needs Mono on macOS.
 brew install mono
-# edlink.exe comes from https://github.com/krikzz/edlink (dist folder)
+# edlink comes as a zip in the dist folder of https://github.com/krikzz/edlink (newest on 2026-11-29: v1.0.0.3)
+cd ~/genesis-asm
+curl -L -o edlink.zip "https://raw.githubusercontent.com/krikzz/edlink/main/dist/edlink%20v1.0.0.3.zip"
+unzip edlink.zip                        # holds just edlink.exe
 mono edlink.exe run --file rom.bin      # upload over USB and start the ROM
 mono edlink.exe usbrd --print           # print what your ROM sends back over USB</code></pre></figure>
 <h3>Emulators on Apple Silicon</h3>
@@ -2759,7 +2804,7 @@ mono edlink.exe usbrd --print           # print what your ROM sends back over US
 </table></div>
 <h3>Algorithms</h3>
 <div class="tbl"><table>
-  <thead><tr><th>ALG</th><th>Connections (→ = modulates)</th><th>Carriers</th><th><code>CarrierMask</code> (rows op1, op3, op2, op4)</th></tr></thead>
+  <thead><tr><th>ALG</th><th>Connections (→ = modulates)</th><th>Carriers</th><th><code>CarrierMask</code> (bits 3–0 = op4, op2, op3, op1)</th></tr></thead>
   <tbody>
     <tr><td class="num">0</td><td>1 → 2 → 3 → 4</td><td>4</td><td class="num">%1000</td></tr>
     <tr><td class="num">1</td><td>(1 + 2) → 3 → 4</td><td>4</td><td class="num">%1000</td></tr>
@@ -2845,7 +2890,7 @@ mono edlink.exe usbrd --print           # print what your ROM sends back over US
     <code>pcall</code>, <code>pret</code> and <code>fin</code>.</li>
   <li><strong>Note names collide too:</strong> <code>D4</code> and <code>A4</code> are 68000 registers and
     <code>NC</code> is a Z80 condition, hence <code>sC</code>, <code>sCs</code>, …</li>
-  <li><strong>Lengths and counts start at 1.</strong> A note of length 0 waits 255 ticks; a loop count of 0
+  <li><strong>Lengths and counts start at 1.</strong> A note of length 0 waits 256 ticks; a loop count of 0
     loops 255 times. A pattern with no note or rest in a loop hangs the driver.</li>
   <li><strong>Loops don't nest</strong> in this driver (one counter per channel), and <code>pcall</code> is
     one level deep.</li>
@@ -2880,16 +2925,22 @@ mono edlink.exe usbrd --print           # print what your ROM sends back over US
     <a href="https://www.retrodev.com/blastem/downloads.html">downloads</a> (Mac build x86-64 only),
     <a href="https://www.retrodev.com/blastem/changes.html">changelog</a> (VGM logging, oscilloscope,
     watchpoints), <a href="https://www.retrodev.com/repos/blastem/file/v1.0.0/README">README</a> and
-    <code>default.cfg</code> and <a href="https://www.retrodev.com/repos/blastem/file/v1.0.0/debug.c">debug.c</a> of v1.0.0
-    (keys, debugger including the <code>z80</code> command and Z80 watchpoints, GDB stub, region), and the
+    <code>default.cfg</code>, <a href="https://www.retrodev.com/repos/blastem/file/v1.0.0/systems.cfg">systems.cfg</a>,
+    <a href="https://www.retrodev.com/repos/blastem/file/v1.0.0/debug.c">debug.c</a> and
+    <a href="https://www.retrodev.com/repos/blastem/file/v1.0.0/genesis.c">genesis.c</a> of v1.0.0
+    (keys, debugger including the <code>z80</code> command and Z80 watchpoints, GDB stub, region, model and
+    TMSS, the PAL master clock at 50 Hz), and the
     <a href="https://formulae.brew.sh/formula/blastem">Homebrew formula</a> (arm64 bottles).</li>
   <li><a href="https://github.com/ares-emulator/ares/releases">ares releases</a>: v148, 2026-05-30,
     <code>ares-macos-universal.zip</code>; Homebrew cask <code>ares-emulator</code>.</li>
   <li><a href="https://ffmpeg.org/ffmpeg-formats.html">FFmpeg formats</a> (the <code>u8</code> muxer),
     <a href="https://ffmpeg.org/ffmpeg.html">ffmpeg options</a> (<code>-ar</code>, <code>-ac</code>),
-    <a href="https://ffmpeg.org/ffmpeg-filters.html#amix">amix</a>;
+    <a href="https://ffmpeg.org/ffmpeg-filters.html#amix">amix</a>,
+    <a href="https://ffmpeg.org/ffmpeg-filters.html#aevalsrc">aevalsrc</a> and
+    <a href="https://ffmpeg.org/ffmpeg-filters.html#sine">sine</a>;
     <a href="https://linux.die.net/man/1/sox">sox manual</a> (<code>-r -c -b -e -t</code>, <code>-m</code>
-    needs equal rates).</li>
+    needs equal rates, <code>synth</code>, <code>fade</code>); <code>afconvert</code>'s own help text
+    (<code>-f WAVE</code>, <code>-d LEI16</code>).</li>
 </ul>
 <h3>Hardware documentation</h3>
 <ul class="sources">
@@ -2933,6 +2984,10 @@ mono edlink.exe usbrd --print           # print what your ROM sends back over US
   <li><a href="https://en.wikipedia.org/wiki/Sonic_Free_Riders">Wikipedia: Sonic Free Riders</a> and
     <a href="https://vgmdb.net/album/21988">VGMdb: Break Free</a> (score by Tomonori Sawada and Koji
     Sakurai; theme "Free" by Jun Senoue).</li>
+  <li><a href="https://www.originalsoundversion.com/everybodys-super-sonic-racing-sonic-free-riders-soundtrack-review/">Original
+    Sound Version: soundtrack review</a> ("Theme of Metal City") and
+    <a href="https://vgmonline.net/sonicriders3/">VGMOnline: Break Free review</a> ("Theme of Metal City",
+    "Theme of Magma Rift").</li>
 </ul>
 <div class="aside" id="unverified">
   <strong>Not verified</strong>
@@ -2941,14 +2996,12 @@ mono edlink.exe usbrd --print           # print what your ROM sends back over US
     <li>The tempo of "Free" (about 150 BPM) comes from automated tempo estimates, not an official source.
       Note that "Free" itself is by Jun Senoue; Sawada and Sakurai wrote the background score.</li>
     <li>Whether BlastEm, ares or the EverDrive warn about a bad header checksum (no documentation found).</li>
-    <li>ares v148's region menu path.</li>
     <li>The player's real sample rate on hardware (bank wait states, bus holds); exercise 1 of milestone 5
       measures it.</li>
     <li>That AS builds from source on Apple Silicon (the README lists macOS x86-64; CI ships an arm64 build).</li>
     <li>The 59.4 Hz and 0.9% figures for a PAL console switched to 60 Hz: calculated, and they depend on the
       mod.</li>
     <li>The key-off/key-on spacing rule of thumb in the gotchas.</li>
-    <li>The format of the playground's raw register export (it lives on the primer page).</li>
   </ul>
 </div>
 </section>

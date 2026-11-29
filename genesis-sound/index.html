@@ -358,7 +358,7 @@ a { color: var(--accent-fg); }
 <h3 id="p-scale">Just enough scale theory for C minor</h3>
 <div class="prose">
 <p>A <em>scale</em> is the subset of the 12 notes a piece mostly uses. The example song is in C minor, whose natural form is <strong>C D E♭ F G A♭ B♭</strong>: steps of whole, half, whole, whole, half, whole, whole (a whole step is 2 semitones). Minor scales tend to sound dark or tense, which suits a fast techno/rock track.</p>
-<p>A <em>chord</em> is several notes at once. A minor triad is a root plus the notes 3 and 7 semitones above it (C minor: C E♭ G); a major triad uses 4 and 7 (A♭ major: A♭ C E♭). Built from the scale's own notes, C minor's chords are Cm, D°, E♭, Fm, Gm, A♭ and B♭; a loop such as Cm → A♭ → B♭ → Cm stays in the key. A <em>power chord</em>, the rock-guitar staple, is just root plus fifth (7 semitones): two notes, no third.</p>
+<p>A <em>chord</em> is several notes at once. A minor triad is a root plus the notes 3 and 7 semitones above it (C minor: C E♭ G); a major triad uses 4 and 7 (A♭ major: A♭ C E♭). Built from the scale's own notes, C minor's chords are Cm, D°, E♭, Fm, Gm, A♭ and B♭; a loop such as Cm → A♭ → B♭ → Cm stays in the key. The example song's loop (Cm Cm A♭ B♭ Cm E♭ A♭ G) still ends on G major, not Gm: minor-key songs often borrow B instead of B♭ from the <em>harmonic minor</em> scale (C D E♭ F G A♭ B), which turns the fifth chord into G major (G B D), and its B pulls strongly back up to C. A <em>power chord</em>, the rock-guitar staple, is just root plus fifth (7 semitones): two notes, no third.</p>
 <p>On this chip every note of a chord costs a channel, which is why the <a href="#a-big">arrangement section</a> leans on arpeggios.</p>
 </div>
 <p class="hear">tick <a href="#mark-minor">Mark C minor</a> on the piano, then play only marked keys</p>
@@ -398,7 +398,7 @@ a { color: var(--accent-fg); }
   <li><strong>Frequency ratio (MULT).</strong> Each operator runs at the note's frequency × MULT, where MULT 0 means × 0.5 and 1–15 mean × 1 to × 15 <a class="cite" href="#s-plutie">[plutiedev]</a>. A carrier at × 1 modulated at × 1 gets every harmonic (bright, saw-like); modulated at × 2 it gets only odd ones (hollow, square-like). Large ratios give metallic, bell-like tones.</li>
   <li><strong>Modulation depth = the modulator's TL.</strong> Lower TL makes the modulator louder, so the carrier gets brighter and then harsher. At TL 127 the modulator does nothing and you hear a pure sine.</li>
   <li><strong>Feedback (FB 0–7).</strong> Operator 1 modulates itself. Moderate values add buzz, like a sawtooth; 6–7 turn toward noise.</li>
-  <li><strong>Detune (DT).</strong> A tiny pitch offset per operator, −3 to +3 as Furnace shows it; the chip stores −1 to −3 as 5 to 7 <a class="cite" href="#s-fur-settings">[Furnace settings]</a>. Two carriers slightly apart beat against each other and sound thicker.</li>
+  <li><strong>Detune (DT).</strong> A tiny pitch offset per operator. Furnace's slider runs −3 to +4, where +4 is the raw value 4 and means no detune; the chip stores −1 to −3 as 5 to 7 <a class="cite" href="#s-fur-settings">[Furnace settings]</a> <a class="cite" href="#s-fur-683">[Furnace insEdit.cpp]</a>. Two carriers slightly apart beat against each other and sound thicker.</li>
 </ul>
 </div>
 <p class="hear">Init preset, then pull <a href="#op3-tl">OP3 TL</a> down from 127 toward 20, change <a href="#op3-mul">OP3 MULT</a>; load Bass and move <a href="#ch-fb">FB</a>; set <a href="#op2-dt">OP2 DT</a> on Brass</p>
@@ -410,7 +410,7 @@ a { color: var(--accent-fg); }
 
 <h3 id="p-lfo">LFO: vibrato and tremolo (FMS, AMS)</h3>
 <div class="prose">
-<p>A low-frequency oscillator wobbles something slowly. The YM2612 has one LFO for the whole chip, switched on with one of eight rates, from 3.82 to 69.22 Hz at the Mega Drive's clock <a class="cite" href="#s-plutie">[plutiedev]</a>. (Sega's manual lists 3.98 to 72.2 Hz <a class="cite" href="#s-sega">[Sega manual]</a>; those figures are the same table scaled to an 8 MHz clock, by our arithmetic.) Each channel then picks how much it listens:</p>
+<p>A low-frequency oscillator wobbles something slowly. The YM2612 has one LFO for the whole chip, switched on with one of eight rates. At the Mega Drive's NTSC clock the playground's ymfm core plays 3.85, 5.40, 5.86, 6.21, 6.71, 9.46, 52.0 and 83.2 Hz, the same as Genesis Plus GX's table <a class="cite" href="#s-ymfm">[ymfm]</a> <a class="cite" href="#s-gpgx">[GPGX]</a>; ymfm's source notes that hardware tests "bear out an off-by-one error … that causes the max LFO rate to be faster than published". Sega's published figures differ: its manual lists 3.98 to 72.2 Hz <a class="cite" href="#s-sega">[Sega manual]</a>, and plutiedev gives the same table as 3.82 to 69.22 Hz at the Mega Drive's clock <a class="cite" href="#s-plutie">[plutiedev]</a> (scaled from an 8 MHz clock, by our arithmetic). Each channel then picks how much it listens:</p>
 <ul>
   <li><strong>FMS</strong> (Furnace: "LFO &gt; Freq") 0–7: vibrato, a pitch wobble, up to ±80 cents, 0.8 of a semitone, at FMS 7 <a class="cite" href="#s-sega">[Sega manual]</a>.</li>
   <li><strong>AMS</strong> (Furnace: "LFO &gt; Amp") 0–3: tremolo, a volume wobble, up to 11.8 dB at AMS 3 <a class="cite" href="#s-sega">[Sega manual]</a>, applied only to operators whose <strong>AM</strong> box is ticked. AM on a modulator wobbles brightness instead of volume.</li>
@@ -420,10 +420,10 @@ a { color: var(--accent-fg); }
 
 <h3 id="p-ssg">SSG-EG</h3>
 <div class="prose">
-<p>SSG-EG makes an operator's envelope loop or flip: down-down-down like a sawtooth, down-up like a triangle, or once and hold. Furnace names the eight shapes "Down Down Down", "Down.", "Down Up Down Up", "Down UP", "Up Up Up", "Up.", "Up Down Up Down" and "Up DOWN" <a class="cite" href="#s-fur-src">[Furnace source]</a>. The repeat speed comes from the operator's AR and DR, so it gives rhythmic or metallic textures without driver work.</p>
+<p>SSG-EG makes an operator's envelope loop or flip: down-down-down like a sawtooth, down-up like a triangle, or once and hold. Furnace names the eight shapes "Down Down Down", "Down.", "Down Up Down Up", "Down UP", "Up Up Up", "Up.", "Up Down Up Down" and "Up DOWN" <a class="cite" href="#s-fur-src">[Furnace source]</a>. The repeat speed comes from the operator's DR, SL and D2R, with AR kept at 31, so it gives rhythmic or metallic textures without driver work.</p>
 <p>Use it knowingly: Sega's manual calls the register "proprietary" and says it "should be set to 0" <a class="cite" href="#s-sega">[Sega manual]</a>, and plutiedev warns "You must make sure that attack rate is 31 or it will not work properly" <a class="cite" href="#s-plutie">[plutiedev]</a>. Furnace and ymfm emulate it; check the result on your console.</p>
 </div>
-<p class="hear">Init preset, tick <a href="#op4-ssg">OP4 SSG-EG</a>, set DR around 20 and try each <a href="#op4-ssgmode">mode</a> while holding a key</p>
+<p class="hear">Init preset, tick <a href="#op4-ssg">OP4 SSG-EG</a>, set D2R around 20 (or DR around 20 with SL 15) and try each <a href="#op4-ssgmode">mode</a> while holding a key</p>
 
 <h3 id="p-psg">The PSG</h3>
 <div class="prose">
@@ -431,7 +431,7 @@ a { color: var(--accent-fg); }
 <ul>
   <li><strong>No envelopes, no vibrato.</strong> The driver fakes them by rewriting the volume or period every frame.</li>
   <li><strong>Range.</strong> Tone frequency is <code>clock / (32 × N)</code> with a 10-bit period N, so at the NTSC clock of 3 579 545 Hz the lowest note is about 109 Hz (A2). The playground refuses lower notes on the PSG.</li>
-  <li><strong>Noise.</strong> White noise (hiss, for hi-hats, snares, explosions) or periodic noise (a buzzy, pitched tone). It shifts at one of three fixed rates, N/512, N/1024 or N/2048 of the clock, or at tone 3's rate <a class="cite" href="#s-76489">[datasheet]</a>, which lets the keyboard play noise at different pitches. Sega's version taps "bits 0 and 3 ($0009), fed back into bit 15" <a class="cite" href="#s-smspower">[SMS Power]</a>.</li>
+  <li><strong>Noise.</strong> White noise (hiss, for hi-hats, snares, explosions) or periodic noise (a buzzy, pitched tone). It shifts at one of three fixed rates, clock/512, /1024 or /2048, or at tone 3's rate <a class="cite" href="#s-76489">[datasheet]</a>, which lets the keyboard play noise at different pitches. Sega's version taps "bits 0 and 3 ($0009), fed back into bit 15" <a class="cite" href="#s-smspower">[SMS Power]</a>.</li>
 </ul>
 </div>
 <p class="hear"><a href="#kbd-target">Keyboard plays</a> PSG squares or PSG noise; <a href="#psg-noise-mode">noise mode</a>, <a href="#psg-noise-rate">noise rate</a></p>
@@ -448,13 +448,13 @@ a { color: var(--accent-fg); }
   </tbody>
 </table></div>
 <p class="prose">That is 6 FM + 4 PSG = 10 voices, or 5 FM + PCM + 4 PSG once FM 6 plays samples. SGDK's XGM2 driver mixes three PCM channels into that one DAC: "at best you can have 5FM + 3PCM + 4PSG = 12 channels" <a class="cite" href="#s-xgm2">[xgm2.txt]</a>.</p>
-<p class="hear">hold a chord on the <a href="#piano">piano</a>: the playground spreads FM notes over channels 1–6 (and PSG notes over tones 1–3); a seventh FM note steals the oldest channel</p>
+<p class="hear">hold a chord with the computer keys (a mouse holds only one <a href="#piano">piano</a> key): the playground spreads FM notes over channels 1–6 (and PSG notes over tones 1–3); with all six held, the next FM note steals channels in round-robin order, not necessarily the oldest</p>
 
 <h3 id="p-ladder">The ladder effect, and why Model 1 sounds different</h3>
 <div class="prose">
 <p>The discrete YM2612 has a quirk in its output stage, "a peculiar form of crossover distortion … where any output that is sufficiently low in volume undergoes an exaggerated quantization" <a class="cite" href="#s-wiki-ym">[Wikipedia]</a>. Emulators model it as a small fixed offset added to every channel's output on either side of zero <a class="cite" href="#s-gpgx">[Genesis Plus GX]</a>, so quiet notes come out louder and grainier than their TL says, and fades and echoes keep a buzzy floor. Sega Retro calls it "low volume distortion, where each output that is low in volume exhibits some noticeable quantisation noise" <a class="cite" href="#s-sr-ym">[Sega Retro]</a>. Chips with the later YM3438 core don't have it, so music mixed on one console can sound different on the other.</p>
 <p>Which consoles have it: "Model 1 VA0 through VA6.8, and Model 2 VA2/VA2.3, use a discrete YM2612", while "Model 1 VA7 and Model 2 VA0 through VA1.8 use a YM3438 core inside the FC1004 ASIC" <a class="cite" href="#s-artisan">[ConsoleArtisan]</a>. Your PAL Model 1 has a discrete YM2612: ConsoleMods lists the PAL Model 1 boards as VA4, VA6, VA6.5 and VA6.8, and the VA7, "the first standalone Genesis/Mega Drive to use the Yamaha FC1004 ASIC", only for Brazil, Japan, North America and Taiwan <a class="cite" href="#s-cm-mb">[ConsoleMods]</a>. Sega Retro agrees: it lists "FM synthesizer: Yamaha YM2612" on the VA4 (PAL) board, and the VA7 only for the USA with a VDP that "has broken PAL 50Hz support" <a class="cite" href="#s-sr-rev">[Sega Retro]</a>. To tell which board yours is, check the label underneath: model number 1600-xx means VA4 (VA6 is possible on UK and German units), 1601-xx means VA6.5 or VA6.8 <a class="cite" href="#s-cm-buy">[ConsoleMods]</a>.</p>
-<p>What it means for you: the playground's ymfm core models it (its source says "simulate the DAC discontinuity" and notes the YM3438 "doesn't have the same DAC discontinuity" <a class="cite" href="#s-ymfm">[ymfm]</a>). Furnace's default chip type is "YM2612 (9-bit DAC with distortion)", with "YM3438 (9-bit DAC)" as the clean variant <a class="cite" href="#s-fur-ym">[Furnace]</a>. Compose with the distortion on, and check quiet parts on your console.</p>
+<p>What it means for you: the playground's ymfm core models it (its source says "simulate the DAC discontinuity" and notes the YM3438 "doesn't have the same DAC discontinuity" <a class="cite" href="#s-ymfm">[ymfm]</a>). Furnace's default chip type is "YM2612 (9-bit DAC with distortion)", with "YM3438 (9-bit DAC)" as the clean variant <a class="cite" href="#s-fur-ym">[Furnace sysConf.cpp]</a>. Compose with the distortion on, and check quiet parts on your console.</p>
 </div>
 <p class="prose">Measured in the playground: the Init preset's sine at <a href="#op4-tl">OP4 TL</a> 100 should sit 75 dB below TL 0 (100 × 0.75 dB), but its output is only about 36 dB down: from TL 80 to 100 it stays at the same quiet, square-ish floor, and only from about TL 110 does it go silent. That floor is the ladder.</p>
 <p class="hear">Init preset, then move <a href="#op4-tl">OP4 TL</a> from 60 to 110 while holding a key: the sine fades into a quiet buzz, then cuts out</p>
@@ -474,7 +474,7 @@ a { color: var(--accent-fg); }
 <h3 id="a-big">Making it sound big within limits</h3>
 <div class="prose">
 <ul>
-  <li><strong>Detuned doubling.</strong> Play the same part on two FM channels with the same patch, one operator set a DT step or two apart, and pan one hard left, one hard right. The slow beating between them sounds like a wide chorus. It costs a channel, so spend it on the part that matters most.</li>
+  <li><strong>Detuned doubling.</strong> Play the same part on two FM channels with the same patch, pan one hard left, one hard right, and put one slightly off pitch. The detune must be on a carrier (on ALG 0–3 only OP4 is one), and one step of the chip's detune is only about 0.05 Hz, so DT 1–2 beats just once every 7–20 s. Set one channel's carrier DT to ±2–3, or add a few steps to one channel's F-number. It costs a channel, so spend it on the part that matters most.</li>
   <li><strong>Echo on a spare channel.</strong> Copy the lead to another channel, shifted later by a fixed delay (three sixteenths, say) and quieter (raise the carriers' TL). On the PSG this costs almost nothing.</li>
   <li><strong>Arpeggios.</strong> Cycle a chord's notes on one channel every frame or two. The ear hears the chord; the chip spends one voice. It is the signature chip-music trick.</li>
   <li><strong>Panning.</strong> Each FM channel is hard left, hard right or center (register $B4's L and R bits are on/off). Spread doubled parts hard; keep bass and kick centered.</li>
@@ -486,15 +486,15 @@ a { color: var(--accent-fg); }
 <div class="prose">
 <p>Every effect that plays takes a voice away from the music. The two tracks answer this differently:</p>
 <ul>
-  <li><strong>SGDK / XGM2.</strong> "SFX are supported only through PCM channels (no FM or PSG SFX support)" <a class="cite" href="#s-xgm2">[xgm2.txt]</a>. Effects share XGM2's three PCM channels with the music's drums and samples; a new sound replaces a playing one when its priority (0–15) is greater or equal <a class="cite" href="#s-xgm2h">[xgm2.h]</a>. So sample your SFX, and leave a PCM channel free in the music where you can.</li>
-  <li><strong>Assembly track.</strong> Your own driver can do FM and PSG effects. First reserve a channel for them (PSG 3 plus noise, or one FM channel) and write no music on it. When more effects play at once, steal music channels by priority, then restore the stolen channel's patch when the effect ends, because the effect overwrote its registers.</li>
+  <li><strong>SGDK / XGM2.</strong> "SFX are supported only through PCM channels (no FM or PSG SFX support)" <a class="cite" href="#s-xgm2">[xgm2.txt]</a>. Effects share XGM2's three PCM channels with the music, whose drums play on channel 1, so play effects on channels 2 and 3 by naming them (<code>SOUND_PCM_CH2</code>, <code>SOUND_PCM_CH3</code>): <code>SOUND_PCM_CH_AUTO</code> can fall back to channel 1 and cut off the drums <a class="cite" href="#s-xgm2h">[xgm2.h]</a> <a class="cite" href="#s-xgm2c">[xgm2.c]</a>. A new sound replaces a playing one when its priority (0–15) is greater or equal <a class="cite" href="#s-xgm2h">[xgm2.h]</a>. So sample your SFX.</li>
+  <li><strong>Assembly track.</strong> Your own driver can do FM and PSG effects. Stage 1 reserves PSG 3 for them (jump and coin) and writes no music on it. Stage 2 steals music channels by priority: the laser borrows FM 5, the boom borrows the noise channel. When the effect ends, restore the stolen channel's patch or noise settings, because the effect overwrote its registers.</li>
 </ul>
 </div>
 
 <h3 id="a-hz">50 vs. 60 Hz</h3>
 <div class="prose">
-<p>Many drivers advance one tick per video frame, so a song written for 60 Hz plays at 5/6 speed on a 50 Hz PAL console unless the driver compensates. XGM2 does: each file carries an NTSC/PAL flag, the default tempo "is 60 or 50 depending the system is NTSC or PAL", and the driver scales playback to the console it runs on <a class="cite" href="#s-xgm2h">[xgm2.h]</a> <a class="cite" href="#s-xgm2">[xgm2.txt]</a>. In your own driver, pick tempos that divide evenly: at 150 BPM a sixteenth is 6 frames at 60 Hz and 5 at 50 Hz, so the song keeps its tempo on both.</p>
-<p>Pitch moves too. PAL consoles run from 53.203424 MHz instead of NTSC's 53.693175 MHz <a class="cite" href="#s-clocks">[clocks]</a> <a class="cite" href="#s-sr-spec">[Sega Retro]</a>, so the same register values play about 0.9 % lower, roughly 16 cents flat (100 cents = one semitone). Your region mod matters here: a simple 50/60 Hz switch leaves "the master clock … unchanged, regardless of the selected format" <a class="cite" href="#s-camargo">[camargo.eng.br]</a>, so in 60 Hz mode your console still runs on the PAL clock and plays that much slower and flatter than a real NTSC unit.</p>
+<p>Many drivers advance one tick per video frame, so a song written for 60 Hz plays at 5/6 speed on a 50 Hz PAL console unless the driver compensates. XGM2 does: each file carries an NTSC/PAL flag, the driver sets the tempo from that flag (50 or 60) and divides it by the console's own rate (<code>IS_PAL_SYSTEM?50:60</code>), so the song keeps its speed on both <a class="cite" href="#s-xgm2c">[xgm2.c]</a> <a class="cite" href="#s-xgm2">[xgm2.txt]</a>. In your own driver, tempos that divide evenly only remove jitter: at 150 BPM a sixteenth is exactly 6 frames at 60 Hz and 5 at 50 Hz. Any tempo keeps its speed with a 60 Hz tick accumulator, which on PAL runs 6 ticks every 5 frames, with at most 20 ms of jitter; the assembly track does this.</p>
+<p>Pitch moves too. PAL consoles run from 53.203424 MHz instead of NTSC's 53.693175 MHz <a class="cite" href="#s-clocks">[clocks]</a> <a class="cite" href="#s-sr-spec">[Sega Retro]</a>, so the same register values play about 0.9 % lower, roughly 16 cents flat (100 cents = one semitone). Your region mod matters here. If your region switch only changes the 50/60 Hz and region lines (no dual-frequency oscillator), the master clock stays at PAL, "unchanged, regardless of the selected format" <a class="cite" href="#s-camargo">[camargo.eng.br]</a>, so both 60 Hz positions run about 0.9 % slower and 16 cents flatter than a real NTSC console. For sound, NTSC-US and NTSC-J behave the same.</p>
 </div>
 <p class="hear">hold a note on the computer keyboard and switch <a href="#clock">Console clock</a> between NTSC and PAL; the same registers drop about 16 cents</p>
 
@@ -507,14 +507,15 @@ a { color: var(--accent-fg); }
   <thead><tr><th>Channel</th><th>Part</th><th>How</th><th>Start from</th></tr></thead>
   <tbody>
     <tr><td>FM 1</td><td>Acid bass</td><td>Sixteenth-note line on C with octave jumps. A TB-303 squelch is a filter sweeping open and closed; on FM, sweep the modulators' TL over the note (in Furnace a TL macro, in assembly a per-tick table), add pitch slides between notes.</td><td>Bass preset, octave 2</td></tr>
-    <tr><td>FM 2</td><td>Guitar riff</td><td>High feedback and a one-carrier algorithm (0–3) for grit; short notes with fast release for palm mutes; power-chord roots and fifths.</td><td>Bass preset one octave up, FB 6–7</td></tr>
-    <tr><td>FM 3</td><td>Riff double</td><td>Same riff, same patch, DT a step apart; FM 2 hard left, FM 3 hard right.</td><td>copy of FM 2</td></tr>
+    <tr><td>FM 2</td><td>Guitar riff, root</td><td>High feedback for grit; short notes with fast release for palm mutes; plays the power chord's root, panned hard left.</td><td>Bass preset one octave up, FB 6–7</td></tr>
+    <tr><td>FM 3</td><td>Guitar riff, fifth</td><td>Same riff and patch a fifth (7 semitones) above FM 2, panned hard right; together they make the power chord. Alternative: a <a href="#a-big">detuned double</a> of FM 2.</td><td>copy of FM 2</td></tr>
     <tr><td>FM 4</td><td>Synth lead</td><td>The melody, mostly C minor scale notes; vibrato via FMS, ideally switched on only after the note has sounded a moment.</td><td>Brass preset</td></tr>
-    <tr><td>FM 5</td><td>Lead echo or SFX</td><td>Delayed, quieter copy of the lead; in the assembly track, the SFX channel.</td><td>Brass, carriers' TL +10</td></tr>
+    <tr><td>FM 5</td><td>Organ stabs</td><td>Short notes on the off-beats, halfway between the beats; in the assembly track the laser effect borrows this channel.</td><td>Init preset, ALG 7, OP1–3 at MULT 2–4 with TL down</td></tr>
     <tr><td>FM 6 / PCM</td><td>Drums, vocal shout</td><td>Kick and snare samples; your own recorded shout, trimmed tight and normalized. XGM2 plays PCM at "~13.3 Khz (full speed) or ~6.65Khz (half speed)" <a class="cite" href="#s-xgm2">[xgm2.txt]</a>, so record clean and let the conversion lose the rest.</td><td>own samples</td></tr>
-    <tr><td>PSG 1–2</td><td>Chord arpeggios</td><td>Cm, A♭, B♭ chords as fast arpeggios, quieter than the lead.</td><td>PSG squares</td></tr>
-    <tr><td>PSG 3</td><td>Counter-melody or lead echo</td><td>Cheap second echo, or off when the noise needs tone 3's pitch.</td><td>PSG squares</td></tr>
-    <tr><td>Noise</td><td>Hi-hats</td><td>Short white-noise blips on the eighths or sixteenths, louder on the off-beats.</td><td>PSG noise</td></tr>
+    <tr><td>PSG 1</td><td>Root–fifth arpeggio</td><td>Each chord's root and fifth alternating fast through the loop Cm Cm A♭ B♭ Cm E♭ A♭ G, quieter than the lead.</td><td>PSG squares</td></tr>
+    <tr><td>PSG 2</td><td>Lead echo</td><td>The lead a dotted eighth (three sixteenths) late and quieter.</td><td>PSG squares</td></tr>
+    <tr><td>PSG 3</td><td>Free</td><td>No music; the assembly track reserves it for the jump and coin effects.</td><td>–</td></tr>
+    <tr><td>Noise</td><td>Hi-hats</td><td>Short white-noise blips on the eighths or sixteenths, louder on the off-beats; in the assembly track the boom effect borrows it.</td><td>PSG noise</td></tr>
   </tbody>
 </table></div>
 <p class="prose">Form for a looping game track: a short intro (drums and bass) that plays once, then an A section (riff joins), a B section (lead melody), a break (drums and the vocal shout), and back to A at the loop point.</p>
@@ -523,7 +524,7 @@ a { color: var(--accent-fg); }
 <!-- ============================== 3 PLAYGROUND ============================== -->
 <section id="playground" aria-labelledby="h-play">
 <h2 id="h-play">3 · Playground</h2>
-<p class="prose muted">A YM2612 and a Sega PSG emulated in your browser (ymfm and Tetorica's PSG via tetorica-fm2612 0.2.49 <a class="cite" href="#s-tetorica">[package]</a>). Controls use the real register ranges and the labels from Furnace's documentation <a class="cite" href="#s-fur-fm">[Furnace docs]</a>; with Furnace's default "Friendly" names, D2R shows as "Decay 2", MULT as "Multiplier" and RS as "EnvScale". Click anything or press a key to start audio.</p>
+<p class="prose muted">A YM2612 and a Sega PSG emulated in your browser (ymfm and Tetorica's PSG via tetorica-fm2612 0.2.49 <a class="cite" href="#s-tetorica">[package]</a>). Controls use the real register ranges and the labels from Furnace's documentation <a class="cite" href="#s-fur-fm">[Furnace docs]</a>. Furnace itself shows its default "Friendly" names, so the Furnace export gives both: Attack (AR), Decay (DR), Sustain (SL), Decay 2 (D2R), Release (RR), Level (TL), Multiplier (MULT), Detune (DT), EnvScale (RS), Algorithm (ALG), Feedback (FB), LFO &gt; Freq (FMS) and LFO &gt; Amp (AMS); SSG-EG and AM keep their names <a class="cite" href="#s-fur-683">[Furnace insEdit.cpp]</a>. Furnace's "Sustain" is SL, a level, not a rate; the rate that keeps fading while a key is held is Decay 2. Audio starts when you play a note (click a piano key or press a note key) or switch on the metronome.</p>
 
 <div class="panel">
   <div class="bar">
@@ -551,7 +552,7 @@ a { color: var(--accent-fg); }
     <label>BPM <input type="number" id="bpm" min="40" max="300" value="150" style="width:4.5em"></label>
   </div>
   <div class="piano" id="piano" aria-label="Piano, two octaves"></div>
-  <p class="small muted">Computer keys: bottom row Z S X D C V G B H N J M for the lower octave, top row Q 2 W 3 E R 5 T 6 Y 7 U I for the upper one (US positions; on a German keyboard Y and Z swap). <kbd>-</kbd> and <kbd>=</kbd> shift the octave. PAL keeps every register value, as a driver's fixed note table would, so notes, LFO and envelopes all run about 0.9 % slower, notes about 16 cents flat; clocks from <a class="cite" href="#s-sr-spec">[Sega Retro]</a>.</p>
+  <p class="small muted">Computer keys: bottom row Z S X D C V G B H N J M for the lower octave, top row Q 2 W 3 E R 5 T 6 Y 7 U I for the upper one (US positions; on a German keyboard Y and Z swap). <kbd>-</kbd> and <kbd>=</kbd> shift the octave (<kbd>ß</kbd> and <kbd>´</kbd> on a German keyboard). PAL keeps every register value, as a driver's fixed note table would, so notes, LFO and envelopes all run about 0.9 % slower, notes about 16 cents flat; clocks from <a class="cite" href="#s-sr-spec">[Sega Retro]</a>.</p>
   <canvas id="scope" aria-label="Oscilloscope of the audio output" role="img"></canvas>
 </div>
 
@@ -592,7 +593,7 @@ a { color: var(--accent-fg); }
     <label>Noise mode <select id="psg-noise-mode"><option value="4">White</option><option value="0">Periodic</option></select></label>
     <label>Noise rate <select id="psg-noise-rate"><option value="0">0: clock / 512</option><option value="1">1: clock / 1024</option><option value="2">2: clock / 2048</option><option value="3" selected>3: follow tone 3 (keys set the pitch)</option></select></label>
   </div>
-  <p class="small muted">Values are attenuation in 2 dB steps; 15 is off. With "follow tone 3", noise notes use tone 3's period, so tone 3 is silenced while noise plays.</p>
+  <p class="small muted">Values are attenuation in 2 dB steps; 15 is off. With "follow tone 3", noise notes use tone 3's period, so tone 3 is silenced while noise plays. Periodic noise has a 1/16 duty cycle, so it sounds about four octaves below the key <a class="cite" href="#s-smspower">[SMS Power]</a>.</p>
 </div>
 
 <div class="panel">
@@ -722,7 +723,7 @@ POSSIBILITY OF SUCH DAMAGE.</pre></details>
 <p class="small muted">Checked on 2026-11-29. Page written with Claude (Anthropic's AI) and checked against these sources; the author composes and listens on real hardware.</p>
 <ul class="sources small">
   <li id="s-tetorica">tetorica-fm2612 0.2.49: package files and licenses: <a href="https://unpkg.com/tetorica-fm2612@0.2.49/generated/?meta">unpkg.com/tetorica-fm2612@0.2.49/generated/?meta</a></li>
-  <li id="s-ymfm">Aaron Giles, ymfm: register table (ymfm_opn.h), algorithms (ymfm_fm.ipp), DAC discontinuity (ymfm_opn.cpp): <a href="https://github.com/aaronsgiles/ymfm">github.com/aaronsgiles/ymfm</a></li>
+  <li id="s-ymfm">Aaron Giles, ymfm: register table (ymfm_opn.h), algorithms (ymfm_fm.ipp), DAC discontinuity and LFO counter (ymfm_opn.cpp): <a href="https://github.com/aaronsgiles/ymfm">github.com/aaronsgiles/ymfm</a></li>
   <li id="s-sega">Sega Genesis Software Manual, YM2612 section, transcribed by SMS Power!: <a href="https://www.smspower.org/maxim/Documents/YM2612">www.smspower.org/maxim/Documents/YM2612</a></li>
   <li id="s-plutie">Plutiedev, YM2612 registers: <a href="https://plutiedev.com/ym2612-registers">plutiedev.com/ym2612-registers</a></li>
   <li id="s-railgun">Mega Drive wiki (md.railgun.works), YM2612: <a href="https://md.railgun.works/index.php?title=YM2612">md.railgun.works/index.php?title=YM2612</a></li>
@@ -741,11 +742,13 @@ POSSIBILITY OF SUCH DAMAGE.</pre></details>
   <li id="s-sr-ym">Sega Retro, YM2612: <a href="https://segaretro.org/YM2612">segaretro.org/YM2612</a></li>
   <li id="s-a440">Wikipedia, A440 (pitch standard): <a href="https://en.wikipedia.org/wiki/A440_(pitch_standard)">en.wikipedia.org/wiki/A440_(pitch_standard)</a></li>
   <li id="s-fur-fm">Furnace docs, FM (OPN) instrument editor: <a href="https://github.com/tildearrow/furnace/blob/master/doc/4-instrument/fm-opn.md">github.com/tildearrow/furnace/blob/master/doc/4-instrument/fm-opn.md</a></li>
-  <li id="s-fur-ym">Furnace docs, Yamaha YM2612: <a href="https://github.com/tildearrow/furnace/blob/master/doc/7-systems/ym2612.md">github.com/tildearrow/furnace/blob/master/doc/7-systems/ym2612.md</a></li>
+  <li id="s-fur-ym">Furnace v0.6.8.3 source, src/gui/sysConf.cpp (YM2612 chip type options; default chipType 1): <a href="https://github.com/tildearrow/furnace/blob/v0.6.8.3/src/gui/sysConf.cpp">github.com/tildearrow/furnace/blob/v0.6.8.3/src/gui/sysConf.cpp</a></li>
   <li id="s-fur-settings">Furnace docs, settings (unsigned FM detune values): <a href="https://github.com/tildearrow/furnace/blob/master/doc/2-interface/settings.md">github.com/tildearrow/furnace/blob/master/doc/2-interface/settings.md</a></li>
   <li id="s-fur-src">Furnace source, FM instrument tab (SSG-EG names): <a href="https://github.com/tildearrow/furnace/blob/master/src/gui/insEdit/insTabFM.cpp">github.com/tildearrow/furnace/blob/master/src/gui/insEdit/insTabFM.cpp</a></li>
+  <li id="s-fur-683">Furnace v0.6.8.3 source, src/gui/insEdit.cpp (fmParamNames "Friendly" names, detuneMap and the DT slider): <a href="https://github.com/tildearrow/furnace/blob/v0.6.8.3/src/gui/insEdit.cpp">github.com/tildearrow/furnace/blob/v0.6.8.3/src/gui/insEdit.cpp</a>; "Friendly" as the default "FM parameter names" setting: <a href="https://github.com/tildearrow/furnace/blob/v0.6.8.3/src/gui/settings.cpp">src/gui/settings.cpp</a></li>
   <li id="s-xgm2">SGDK, bin/xgm2.txt: <a href="https://github.com/Stephane-D/SGDK/blob/master/bin/xgm2.txt">github.com/Stephane-D/SGDK/blob/master/bin/xgm2.txt</a></li>
   <li id="s-xgm2h">SGDK, inc/snd/xgm2.h: <a href="https://github.com/Stephane-D/SGDK/blob/master/inc/snd/xgm2.h">github.com/Stephane-D/SGDK/blob/master/inc/snd/xgm2.h</a></li>
+  <li id="s-xgm2c">SGDK, src/snd/xgm2.c (XGM2_load and setMusicTempo: tempo from the track's PAL flag, divided by IS_PAL_SYSTEM?50:60; automatic PCM channel choice): <a href="https://github.com/Stephane-D/SGDK/blob/master/src/snd/xgm2.c">github.com/Stephane-D/SGDK/blob/master/src/snd/xgm2.c</a></li>
   <li id="s-rescomp">SGDK, bin/rescomp.txt (XGM2 resource): <a href="https://github.com/Stephane-D/SGDK/blob/master/bin/rescomp.txt">github.com/Stephane-D/SGDK/blob/master/bin/rescomp.txt</a></li>
   <li id="s-sgdk">SGDK 2.11 release (April 2025): <a href="https://github.com/Stephane-D/SGDK/releases/tag/v2.11">github.com/Stephane-D/SGDK/releases/tag/v2.11</a></li>
   <li id="s-sfr-wiki">Wikipedia, Sonic Free Riders: <a href="https://en.wikipedia.org/wiki/Sonic_Free_Riders">en.wikipedia.org/wiki/Sonic_Free_Riders</a></li>
@@ -759,9 +762,9 @@ POSSIBILITY OF SUCH DAMAGE.</pre></details>
 <h3 id="unverified">Not confirmed</h3>
 <ul class="small">
   <li>"Acid" and "alternative dance" as descriptions of the Sonic Free Riders soundtrack: no source found, and VGMdb lists no genre. The page quotes only sourced descriptions, and the "303 sounds" quote is about one track.</li>
-  <li>The LFO rates in Hz at the Mega Drive's clock come from plutiedev alone; that Sega's table assumes 8 MHz is our arithmetic.</li>
+  <li>The LFO rates in Hz are computed from ymfm's and Genesis Plus GX's counter tables, not measured on a console; that Sega's table assumes 8 MHz is our arithmetic.</li>
   <li>Furnace → VGM → SGDK as one path: Furnace documents VGM export and SGDK documents VGM input for XGM2, but no single document describes the chain.</li>
-  <li>Furnace's labels and its −3…+3 DT display come from its docs and current source code; they depend on the "FM parameter names" setting (the default "Friendly" names differ, e.g. "Decay 2" for D2R, "Multiplier" for MULT, "EnvScale" for RS) and may change between releases.</li>
+  <li>Furnace's "Friendly" names, its −3…+4 DT slider and its default chip type were checked in the v0.6.8.3 source only; they depend on the "FM parameter names" setting and may change in later releases.</li>
   <li>The starter presets were set from numbers, not tuned by ear, and the playground's PSG-to-FM mix level is a choice, not a measured hardware ratio.</li>
 </ul>
 </div>
@@ -891,11 +894,12 @@ const PRESETS = {
 };
 let P = structuredClone(PRESETS.init);
 const LFO = { on: 0, rate: 0 };
-const LFO_HZ = ['3.82', '5.33', '5.77', '6.11', '6.60', '9.23', '46.11', '69.22']; // plutiedev, at the NTSC clock
+// Samples per LFO step (128 steps per cycle) as ymfm, off-by-one included, and Genesis Plus GX play them.
+const LFO_STEPS = [108, 77, 71, 67, 62, 44, 8, 5];
 // The LFO is divided down from the chip clock, so its rates scale with it.
 function lfoLabels() {
-  const k = CLOCKS[region].ym / CLOCKS.ntsc.ym, sel = $('#lfo-rate');
-  sel.innerHTML = LFO_HZ.map((t, i) => `<option value="${i}">${i}: ${(t * k).toFixed(2)} Hz</option>`).join('');
+  const sel = $('#lfo-rate');
+  sel.innerHTML = LFO_STEPS.map((n, i) => `<option value="${i}">${i}: ${(CLOCKS[region].ym / 144 / 128 / n).toFixed(2)} Hz</option>`).join('');
   sel.value = LFO.rate;
 }
 const FMS_TXT = ['0', '±3.4 cents', '±6.7 cents', '±10 cents', '±14 cents', '±20 cents', '±40 cents', '±80 cents'];
@@ -1140,18 +1144,19 @@ document.addEventListener('input', e => {
 
 // ---------- exports ----------
 function furnaceExport() {
-  const row = (label, f) => label.padEnd(8) + P.ops.map(o => String(f(o)).padStart(6)).join('');
+  const row = (label, f) => label.padEnd(18) + P.ops.map(o => String(f(o)).padStart(6)).join('');
   const pan = P.l && P.r ? 'center' : P.l ? 'left' : P.r ? 'right' : 'off';
   return [
     'Furnace FM instrument (OPN), Genesis sound playground',
-    `ALG ${P.alg}   FB ${P.fb}`,
+    `Algorithm (ALG) ${P.alg}   Feedback (FB) ${P.fb}`,
     `LFO > Freq (FMS) ${P.fms}   LFO > Amp (AMS) ${P.ams}`,
     `Panning ${pan} (Panning macro or effect 08xy)`,
     `Global LFO ${LFO.on ? 'on' : 'off'}, speed ${LFO.rate} (effect 10${LFO.on}${LFO.rate})`,
     '',
-    ''.padEnd(8) + ['OP1', 'OP2', 'OP3', 'OP4'].map(s => s.padStart(6)).join(''),
-    row('AR', o => o.ar), row('DR', o => o.dr), row('SL', o => o.sl), row('D2R', o => o.d2r), row('RR', o => o.rr),
-    row('TL', o => o.tl), row('MULT', o => o.mul), row('DT', o => (o.dt > 0 ? '+' : '') + o.dt), row('RS', o => o.rs),
+    ''.padEnd(18) + ['OP1', 'OP2', 'OP3', 'OP4'].map(s => s.padStart(6)).join(''),
+    // Furnace's default "Friendly" names (v0.6.8.3 fmParamNames), technical names in parentheses; SSG-EG and AM are the same in both.
+    row('Attack (AR)', o => o.ar), row('Decay (DR)', o => o.dr), row('Sustain (SL)', o => o.sl), row('Decay 2 (D2R)', o => o.d2r), row('Release (RR)', o => o.rr),
+    row('Level (TL)', o => o.tl), row('Multiplier (MULT)', o => o.mul), row('Detune (DT)', o => (o.dt > 0 ? '+' : '') + o.dt), row('EnvScale (RS)', o => o.rs),
     row('AM', o => (o.am ? 'on' : 'off')), row('SSG-EG', o => (o.ssg ? o.ssgMode : 'off')),
   ].join('\n');
 }
@@ -1271,7 +1276,7 @@ $('#preset-buttons').addEventListener('click', e => {
 for (const b of document.querySelectorAll('.copy')) b.addEventListener('click', async () => {
   const text = $(`#${b.dataset.copy}`).textContent;
   try { await navigator.clipboard.writeText(text); b.textContent = 'Copied'; }
-  catch { getSelection().selectAllChildren($(`#${b.dataset.copy}`)); b.textContent = 'Selected: press Ctrl+C'; }
+  catch { getSelection().selectAllChildren($(`#${b.dataset.copy}`)); b.textContent = 'Selected: press ⌘C (Mac) or Ctrl+C'; }
   setTimeout(() => { b.textContent = 'Copy'; }, 2000);
 });
 // "Hear it" links jump to a control and focus it.

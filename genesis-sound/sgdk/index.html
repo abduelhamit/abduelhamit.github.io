@@ -257,7 +257,7 @@ a { color: var(--accent-fg); }
     <ul>
       <li><strong>Pipeline:</strong> compose in Furnace 0.6.8.3 (Sega Genesis preset, chip type YM2612, 60 Hz tick rate), export VGM, and list the file as an <code>XGM2</code> resource. SGDK's rescomp converts it; <code>XGM2_play()</code> plays and loops it.</li>
       <li><strong>Budget:</strong> XGM2 gives you 5 FM + 3 PCM + 4 PSG channels. PCM is mixed into FM6's DAC. Music drums use PCM channel 1.</li>
-      <li><strong>SFX are PCM only.</strong> Design them in Furnace, render to WAV at 13,300 Hz, and play them on PCM channels 2–3 with <code>XGM2_playPCMEx()</code> (16 priority levels).</li>
+      <li><strong>SFX are PCM only.</strong> Design them in Furnace, export each as a mono WAV, convert it to 13,300 Hz with <code>afconvert</code>, and play them on PCM channels 2–3 with <code>XGM2_playPCMEx()</code> (16 priority levels).</li>
       <li><strong>Toolchain:</strong> on Apple Silicon follow JeraDesign's guide (the <code>jeradesign/sgdk-tools</code> tap with GCC 13) and install a JDK. Homebrew's own <code>m68k-elf-gcc</code> is GCC 16, which breaks SGDK's sound.</li>
       <li><strong>Testing:</strong> BlastEm 1.0.0 and ares v148, then your PAL Model 1 through a Mega EverDrive X3, at 50 and 60 Hz, listening through the headphone jack.</li>
     </ul>
@@ -346,8 +346,8 @@ a { color: var(--accent-fg); }
   </figure>
 
   <h3>The example song</h3>
-  <p>One original piece, shared with the assembly track: about <strong>150 BPM, 4/4, roughly C minor</strong>, techno/rock fusion. Parts: an acid-style FM bass, looping FM guitar riffs, a synth lead carrying the melody, PCM drums and a vocal shout you record yourself.</p>
-  <p>Style reference: the <em>Sonic Free Riders</em> (2010) soundtrack by Tomonori Sawada and Koji Sakurai. A review describes Sawada's "Theme of Metal City" by "its 303 sounds, driving percussion, and trancey synth lines". The main theme, "Free", sits at about 150 BPM; note that Jun Senoue composed that one, not Sawada or Sakurai. Use the game only as a reference for feel. <strong>Never transcribe its melodies or use its samples.</strong></p>
+  <p>One original piece, shared with the assembly track: about <strong>150 BPM, 4/4, roughly C minor</strong>, techno/rock fusion. Parts: an acid-style FM bass, looping FM guitar riffs, a synth lead carrying the melody, off-beat FM organ stabs, PCM drums and a vocal shout you record yourself.</p>
+  <p>Style reference: the <em>Sonic Free Riders</em> (2010) soundtrack by Tomonori Sawada and Koji Sakurai. A review describes Sawada's "Theme of Metal City" by "its 303 sounds, driving percussion, and trancey synth lines". An automated analysis of a cover of the main theme, "Free", puts it near 150 BPM; note that Jun Senoue composed that one, not Sawada or Sakurai. Use the game only as a reference for feel. <strong>Never transcribe its melodies or use its samples.</strong></p>
 </section>
 
 <section id="setup">
@@ -392,7 +392,7 @@ echo 'export SGDK=$HOME/dev/SGDK' &gt;&gt; ~/.zshrc
 source ~/.zshrc
 git -C "$SGDK" log -1 --format='%h %cs'   <span class="c"># write this down</span>
 
-<span class="c"># rescomp looks for xgmtool next to rescomp.jar (old XGM driver only; the guide links it anyway)</span>
+<span class="c"># rescomp looks for xgmtool next to rescomp.jar for old-XGM resources; the sound-test smoke test below has some</span>
 ln -sf /opt/homebrew/opt/sgdk-tools/bin/xgmtool "$SGDK/bin/xgmtool"
 
 <span class="c"># libmd.a holds LTO data only the GCC that wrote it can read: rebuild it once</span>
@@ -412,7 +412,7 @@ cd "$SGDK/sample/snd/sound-test"
 make -f "$SGDK/makefile.gen" JAVA="java -Djava.awt.headless=true"
 blastem out/release/rom.bin &gt;/dev/null</code></pre>
   </div>
-  <p>In <code>sound-test</code>, use the d-pad to select the XGM2 driver and a track, then press a button. Music means the toolchain is right.</p>
+  <p>In <code>sound-test</code>, press right on the d-pad until the driver line reads "XGM2 driver", then press A, B or C; each starts a fixed track. Music means the toolchain is right.</p>
 
   <h3>5 · Furnace and ares</h3>
   <ul>
@@ -446,7 +446,7 @@ blastem out/release/rom.bin &gt;/dev/null</code></pre>
     <table>
       <thead><tr><th>Week</th><th>Milestone</th><th>Also that week</th></tr></thead>
       <tbody>
-        <tr><td>1</td><td>1 · Furnace and the chip</td><td>Order the flash cart, identify your board</td></tr>
+        <tr><td>1</td><td>1 · Furnace and the chip</td><td>Order the flash cart, <a href="#board">identify your board</a></td></tr>
         <tr><td>1–2</td><td>2 · First sound in a ROM</td><td>Set up the test loop below</td></tr>
         <tr><td>2–3</td><td>3 · Instruments for the song</td><td>Record the vocal shout</td></tr>
         <tr><td>3–4</td><td>4 · Compose the song</td><td></td></tr>
@@ -466,7 +466,7 @@ blastem out/release/rom.bin &gt;/dev/null</code></pre>
     <div class="part">Steps</div>
     <ol>
       <li>Start a new song and pick <strong>Game consoles → Sega Genesis</strong>: the plain preset, not DualPCM or extended channel 3. It pairs the YM2612 with the PSG.</li>
-      <li>Open the <strong>Chip Manager</strong> window, click the YM2612's name and set <strong>Chip type</strong> to <strong>YM2612</strong>. Furnace's docs describe it as "found in Model 1 Genesis. has DAC distortion", which is your console's chip. Leave <strong>DAC interrupt simulation</strong> off; the VGM export ignores it.</li>
+      <li>Open the <strong>Chip Manager</strong> window, click the YM2612's name and set <strong>Chip type</strong> to <strong>YM2612</strong>. Furnace's docs describe it as "found in Model 1 Genesis. has DAC distortion", which is your console's chip. Leave the <strong>DAC interrupt simulation</strong> cycles slider at 0; the VGM export ignores it.</li>
       <li>In the <strong>Speed</strong> settings, click Base Tempo to switch to <strong>Tick Rate</strong> and set 60. With <strong>Speed</strong> 6 and <strong>Highlight</strong> 4 rows per beat, 16 per bar, the effective tempo reads 150 BPM.</li>
       <li>Learn the channel map:
         <div class="table-wrap">
@@ -481,7 +481,7 @@ blastem out/release/rom.bin &gt;/dev/null</code></pre>
           </table>
         </div>
       </li>
-      <li>Rebuild one patch from <a href="../">the playground</a>: new FM (OPN) instrument, then type in the algorithm, feedback and per-operator values the playground shows for Furnace. Save it as a <code>.fui</code>.</li>
+      <li>Rebuild one patch from <a href="../">the playground</a>: new FM (OPN) instrument, then type each of the playground's "Furnace values" into the field with the friendly name it's labeled with, such as "Sustain (SL)" or "Decay 2 (D2R)". Furnace shows friendly names by default; its Sustain is SL, a level, not a rate. Save it as a <code>.fui</code>.</li>
       <li>Save the project as <code>lab.fur</code> in a folder you keep under git.</li>
     </ol>
 
@@ -497,7 +497,7 @@ blastem out/release/rom.bin &gt;/dev/null</code></pre>
       <ul>
         <li><code>lab.fur</code> reopens with the Sega Genesis preset, chip type YM2612, tick rate 60, and 150 BPM shown.</li>
         <li>Your rebuilt patch sounds like the playground's by ear.</li>
-        <li>The flash cart is ordered and you know your board revision.</li>
+        <li>The flash cart is ordered and you know your <a href="#board">board revision</a>.</li>
       </ul>
     </div>
   </article>
@@ -510,7 +510,7 @@ blastem out/release/rom.bin &gt;/dev/null</code></pre>
 
     <div class="part">Steps</div>
     <ol>
-      <li>Sketch 8 bars in <code>lab.fur</code>: a bass line on FM 1, a chord stab on FM 2, hats on PSG noise, and a kick on FM 6. For the kick, load a WAV in the Samples list, right-click it, choose "make instrument" and place <code>C-4</code> notes on FM 6. Put <code>0B00</code> (jump to order 0) on the last row so the loop point is explicit.</li>
+      <li>Sketch 8 bars in <code>lab.fur</code>: a bass line on FM 1, a riff on FM 2, hats on PSG noise, and a kick on FM 6. SGDK ships no kick sample, so until milestone 3 stand in with <code>$SGDK/sample/snd/sound-test/res/snare1.wav</code>: load it in the Samples list, right-click it, choose "make instrument" and place <code>C-4</code> notes on FM 6. Put <code>0B00</code> (jump to order 0) on the last row so the loop point is explicit.</li>
       <li>Export VGM with <strong>loop</strong> on, <strong>direct stream mode</strong> off, and both chips selected. Furnace has no direct XGM2 export; VGM is the hand-off.</li>
       <li>Create the project and copy the export to <code>res/music/sketch.vgm</code>:
         <div class="code">
@@ -560,8 +560,27 @@ blastem out/release/rom.bin &gt;/dev/null</code></pre>
     <div class="part">Exercises</div>
     <ul>
       <li>Set Furnace's tick rate to 50, export, rebuild: the "track" line flips to PAL. Furnace writes the tick rate into the VGM header, and xgm2tool treats 50 as PAL. Set it back to 60.</li>
-      <li>Stopwatch the 8 bars on each emulator at each rate. Expect 12.8 s, give or take about 1%.</li>
-      <li>Print <code>XGM2_getCPULoad(TRUE)</code> once a second and compare the Z80 load with and without the kick.</li>
+      <li>Stopwatch the 8 bars on each emulator at each rate. Expect 12.8 s, give or take about 1%, and up to about 12.95 s on a PAL-clocked console in 60 Hz mode. A stopwatch adds about ±0.15 s, so time 32 bars (51.2 s) for a cleaner check.</li>
+      <li>Print <code>XGM2_getCPULoad(TRUE)</code> (Z80 load in percent) about once a second and compare the load with and without the drum sample on FM 6. Replace the <code>while</code> loop in <code>main.c</code> with:
+        <div class="code">
+          <div class="code-head"><span>src/main.c · inside main()</span><button class="copy" type="button" aria-label="Copy the CPU load loop">Copy</button></div>
+<pre><code>    <span class="k">char</span> str[<span class="n">8</span>];
+    <span class="k">u16</span> frames = <span class="n">0</span>;
+
+    <span class="k">while</span> (<span class="n">TRUE</span>)
+    {
+        <span class="c">// read every frame: the mean covers the last 8 calls</span>
+        <span class="k">const u16</span> load = <span class="f">XGM2_getCPULoad</span>(<span class="n">TRUE</span>);
+        <span class="k">if</span> (++frames == <span class="n">60</span>)
+        {
+            frames = <span class="n">0</span>;
+            <span class="f">uintToStr</span>(load, str, <span class="n">3</span>);
+            <span class="f">VDP_drawText</span>(str, <span class="n">2</span>, <span class="n">7</span>);
+        }
+        <span class="f">SYS_doVBlankProcess</span>();
+    }</code></pre>
+        </div>
+      </li>
     </ul>
 
     <div class="done">
@@ -588,16 +607,16 @@ blastem out/release/rom.bin &gt;/dev/null</code></pre>
             <thead><tr><th>Part</th><th>Channel</th><th>Start from</th><th>Move over time</th></tr></thead>
             <tbody>
               <tr><td>Acid bass</td><td>FM 1</td><td>An algorithm with a single carrier (0–3 have only OP4 as carrier) and feedback on OP1 for buzz</td><td>A macro on the modulator's TL is the "filter sweep". <code>03xx</code> portamento gives 303-style slides. Accents are louder, brighter notes.</td></tr>
-              <tr><td>Guitar riffs</td><td>FM 2 + FM 3</td><td>High feedback, fast modulator decay for the pick attack. Root on one channel, the fifth on the other.</td><td>Short release for palm mutes, <code>ECxx</code> note cut for chugs. Pan one hard left, one hard right.</td></tr>
+              <tr><td>Guitar riffs</td><td>FM 2 + FM 3</td><td>High feedback, fast modulator decay for the pick attack. Root on FM 2, the fifth on FM 3.</td><td>Short release for palm mutes, <code>ECxx</code> note cut for chugs. Pan FM 2 hard left, FM 3 hard right.</td></tr>
               <tr><td>Synth lead</td><td>FM 4</td><td>An algorithm with two or more carriers (4 to 6) for a fuller tone</td><td><code>04xy</code> vibrato, or the chip LFO (<code>10xy</code> plus the instrument's FMS) on held notes</td></tr>
-              <tr><td>Spare</td><td>FM 5</td><td>Keep it free for now</td><td>Harmony or a counter-riff in milestone 4</td></tr>
+              <tr><td>Organ stabs</td><td>FM 5</td><td>Algorithm 7 (all four operators are carriers) with multipliers 1, 2, 3 and 4, like organ drawbars</td><td>Short notes on the off-beats; a short release keeps the stabs tight</td></tr>
               <tr><td>Hats</td><td>PSG noise</td><td>White noise (<code>20x1</code>), a very short volume macro</td><td>Open versus closed hat is the macro's length</td></tr>
-              <tr><td>Arps, octave doubles</td><td>PSG 1–2</td><td>Square with a volume macro</td><td><code>00xy</code> arpeggio</td></tr>
+              <tr><td>Arpeggio, lead echo</td><td>PSG 1, PSG 2</td><td>Square with a volume macro</td><td>PSG 1: <code>00xy</code> arpeggio between root and fifth (x = 7). PSG 2: the lead's notes a dotted eighth (3 rows) late, quieter.</td></tr>
             </tbody>
           </table>
         </div>
       </li>
-      <li>Prepare the PCM samples (kick, snare, clap, vocal shout). In Furnace's sample editor: <strong>Trim</strong> the silence, <strong>Normalize</strong>, then <strong>Resample</strong> to 13300 and check that <strong>Hz</strong> reads 13300, which is the rate the sample plays at on <code>C-4</code>. Try <strong>8-bit dither</strong> if quiet tails sound gritty. From the command line instead:
+      <li>Prepare the PCM samples (kick, snare, vocal shout). In Furnace's sample editor: <strong>Trim</strong> the silence, <strong>Normalize</strong>, then <strong>Resample</strong> to 13300 and check that <strong>Hz</strong> reads 13300, which is the rate the sample plays at on <code>C-4</code>. Try <strong>8-bit dither</strong> if quiet tails sound gritty. From the command line instead:
         <div class="code">
           <div class="code-head"><span>zsh · macOS built-in; check flags with afconvert -h</span><button class="copy" type="button" aria-label="Copy the afconvert command">Copy</button></div>
 <pre><code>afconvert -f WAVE -d LEI16@13300 -c 1 --mix kick_raw.wav kick.wav</code></pre>
@@ -612,7 +631,7 @@ blastem out/release/rom.bin &gt;/dev/null</code></pre>
     <ul>
       <li>Play the bass with and without the TL macro. Then make the sweep follow the accent pattern.</li>
       <li>Swap which guitar channel is left and which is right, and listen on headphones.</li>
-      <li>Play the kick at <code>C-5</code> in Furnace and compare it with the ROM. XGM2 has no PCM pitch: xgm2tool resamples each music sample to 13,300 Hz, or 6,650 Hz if it played below 10 kHz. Pitched toms need one sample per pitch.</li>
+      <li>Play the same kick sample at <code>C-4</code> and <code>C-5</code> in Furnace and compare it with the ROM: both hits come out at one in-between pitch. XGM2 has no PCM pitch: xgm2tool resamples each sample from the rate the VGM played it at to 13,300 Hz (6,650 Hz below 10 kHz), one rate per sample, and averages the rates when the song plays it at several. Pitched toms need one sample per pitch.</li>
     </ul>
 
     <div class="done">
@@ -633,19 +652,21 @@ blastem out/release/rom.bin &gt;/dev/null</code></pre>
     <div class="part">Steps</div>
     <ol>
       <li>Reread the arrangement section on <a href="../">the primer</a>.</li>
-      <li>Block out a form. One that fits: intro 8 bars (drums and bass), A 16 (plus guitar riffs), B 16 (the lead melody), break 8 (drums out, the shout, a bass filter sweep). Then jump back to A with <code>0Bxx</code>. That's 48 bars, 76.8 s, and a 64-second loop.</li>
+      <li>Block out a form. One that fits: intro 8 bars (drums and bass), A 16 (plus guitar riffs), B 16 (the lead melody), break 8 (drums and the vocal shout only). Then jump back to A with <code>0Bxx</code>. That's 48 bars, 76.8 s, and a 64-second loop.</li>
       <li>Assign channels:
         <div class="table-wrap">
           <table>
             <thead><tr><th>Channel</th><th>Part</th><th>Pan</th></tr></thead>
             <tbody>
               <tr><td>FM 1</td><td>acid bass</td><td>center</td></tr>
-              <tr><td>FM 2, FM 3</td><td>guitar riffs</td><td>hard left, hard right</td></tr>
+              <tr><td>FM 2, FM 3</td><td>guitar riff: root, fifth</td><td>hard left, hard right</td></tr>
               <tr><td>FM 4</td><td>lead melody</td><td>center</td></tr>
-              <tr><td>FM 5</td><td>harmony, counter-riff, or nothing</td><td>to taste</td></tr>
-              <tr><td>FM 6 (DAC)</td><td>kick, snare, clap, shout: one at a time</td><td>center</td></tr>
-              <tr><td>PSG 1–3</td><td>arps, doubles, risers</td><td>mono</td></tr>
-              <tr><td>PSG noise</td><td>hats, sweeps</td><td>mono</td></tr>
+              <tr><td>FM 5</td><td>off-beat organ stabs</td><td>to taste</td></tr>
+              <tr><td>FM 6 (DAC)</td><td>kick, snare, vocal shout: one at a time</td><td>center</td></tr>
+              <tr><td>PSG 1</td><td>root–fifth arpeggio</td><td>mono</td></tr>
+              <tr><td>PSG 2</td><td>lead echo, a dotted eighth late</td><td>mono</td></tr>
+              <tr><td>PSG 3</td><td>free</td><td>mono</td></tr>
+              <tr><td>PSG noise</td><td>hi-hats</td><td>mono</td></tr>
             </tbody>
           </table>
         </div>
@@ -688,13 +709,13 @@ blastem out/release/rom.bin &gt;/dev/null</code></pre>
         </tbody>
       </table>
     </div>
-    <p>A new sample replaces the one playing on its channel only if its priority is equal or higher. <code>SOUND_PCM_CH_AUTO</code> picks a channel for you.</p>
+    <p>A new sample replaces the one playing on its channel only if its priority is equal or higher. <code>SOUND_PCM_CH_AUTO</code> picks a channel for you: channel 3, then 2, and when both are busy with higher priorities it falls back to channel 1. So an AUTO effect at priority 7 or higher can cut the music's drums. Name channel 2 or 3, or keep AUTO effects at priority 6 or lower.</p>
 
     <div class="part">Steps</div>
     <ol>
-      <li>In a separate <code>sfx.fur</code> (same preset and chip type), make one subsong per effect and end each with <code>FFxx</code> (stop song) so it renders once. Ideas: a jump as a PSG square with an upward slide (<code>E1xy</code>), a pickup as a two-note FM bell arpeggio, a hit as a noise burst over a low FM thump.</li>
-      <li>Export audio as Wave with 1 channel (mono). Trim the silence and convert to 13,300 Hz with <code>afconvert</code> as in milestone 3, into <code>res/sfx/</code>. rescomp would convert anyway; doing it yourself lets you hear exactly what ships.</li>
-      <li>Add the resources. The rate argument defaults to 13300; 6650 is the only other value XGM2 accepts:
+      <li>In a separate <code>sfx.fur</code> (same preset, but chip type <strong>YM3438</strong>: the console's DAC adds the ladder effect on playback, so a YM2612 render would carry it twice), make one subsong per effect and end each with <code>FFxx</code> (stop song) so it renders once. Ideas: a jump as a PSG square with an upward slide (<code>E1xy</code>), a pickup as a two-note FM bell arpeggio, a hit as a noise burst over a low FM thump.</li>
+      <li>The audio export renders only the current subsong, so select each subsong in turn and export audio as Wave with 1 channel (mono). Trim the silence and convert to 13,300 Hz with <code>afconvert</code> as in milestone 3, into <code>res/sfx/</code>; setting the export dialog's Sample rate to 13300 instead also works. rescomp would convert anyway; doing it yourself lets you hear exactly what ships.</li>
+      <li>Add the resources. The rate argument defaults to 13300; 6650 is the only other value the driver plays correctly. rescomp doesn't check it, so a typo builds silently and plays at the wrong pitch:
         <div class="code">
           <div class="code-head"><span>res/resources.res</span><button class="copy" type="button" aria-label="Copy resources.res for milestone 5">Copy</button></div>
 <pre><code>XGM2 bgm_song   <span class="s">"music/song.vgm"</span>
@@ -747,7 +768,7 @@ WAV  sfx_hit    <span class="s">"sfx/hit.wav"</span>     XGM2</code></pre>
     <ul>
       <li>Mash A. Equal priority means each jump cuts off the previous one. Decide whether that's what you want.</li>
       <li>Press C, then A while the hit is still playing: the jump (8) should be refused because the hit (12) holds channel 2. <code>XGM2_playPCMEx</code> returns <code>FALSE</code> when it can't play.</li>
-      <li>Replace <code>SOUND_PCM_CH2</code> with <code>SOUND_PCM_CH_AUTO</code> and watch which sounds survive a busy moment.</li>
+      <li>Replace <code>SOUND_PCM_CH2</code> with <code>SOUND_PCM_CH_AUTO</code>, lower those effects' priorities to 6 or below, and watch which sounds survive a busy moment. At 7 or above, AUTO can take channel 1 and cut a drum.</li>
       <li>Rebuild the hit at half rate: <code>WAV sfx_hit "sfx/hit.wav" XGM2 6650</code>, and pass <code>TRUE</code> for <code>halfRate</code>. Half the ROM, duller sound.</li>
       <li>Fire an SFX on <code>SOUND_PCM_CH1</code> with <code>XGM2_playPCM</code> while a drum hit is playing. Its priority of 6 is below the music's 7, so the drum wins.</li>
     </ul>
@@ -877,7 +898,7 @@ mono edlink.exe reset                                            <span class="c"
     <table>
       <thead><tr><th>Check</th><th>How</th><th>Pass when</th></tr></thead>
       <tbody>
-        <tr><td>Tempo</td><td>Stopwatch 8 bars</td><td>About 12.8 s, within about 1%</td></tr>
+        <tr><td>Tempo</td><td>Stopwatch 8 bars, or 32 bars (51.2 s) for a cleaner check; a stopwatch adds about ±0.15 s</td><td>About 12.8 s, within about 1%; up to about 12.95 s on a PAL-clocked console in 60 Hz mode</td></tr>
         <tr><td>Loop seam</td><td>Listen across the loop point three times</td><td>No gap, stuck note or wrong instrument</td></tr>
         <tr><td>Samples</td><td>Listen to the drums and the shout</td><td>Every hit present, no clicks at either end</td></tr>
         <tr><td>Stereo</td><td>Headphones on the headphone jack</td><td>Guitars left and right as in Furnace</td></tr>
@@ -909,7 +930,7 @@ mono edlink.exe reset                                            <span class="c"
         <tr><td><code>XGM2 name "a.vgm"</code></td><td>One track. Input must be VGM.</td></tr>
         <tr><td><code>XGM2 name "a.vgm" "b.vgm" …</code></td><td>Multi-track resource sharing PCM; play with <code>XGM2_load</code> + <code>XGM2_playTrack(n)</code></td></tr>
         <tr><td><code>XGM2 name "a.vgm" "-dr -di"</code></td><td>Options for xgm2tool go last and must start with <code>-</code></td></tr>
-        <tr><td><code>WAV name "x.wav" XGM2 [13300|6650]</code></td><td>An SFX sample; only these two rates are accepted, default 13300</td></tr>
+        <tr><td><code>WAV name "x.wav" XGM2 [13300|6650]</code></td><td>An SFX sample; these two rates are the only values the driver plays correctly (rescomp doesn't check), default 13300</td></tr>
       </tbody>
     </table>
   </div>
@@ -965,7 +986,7 @@ mono edlink.exe reset                                            <span class="c"
     <li><strong>50 Hz is approximated.</strong> A 60 Hz track on a 50 Hz console gets six ticks of music per five frames. Check fast parts by ear at 50 Hz on the console.</li>
     <li><strong>Some things in Furnace don't export.</strong> DAC interrupt simulation isn't in the VGM export. If a sample goes missing or out of tune after conversion, try <code>"-di"</code> or <code>"-dr"</code> on the <code>XGM2</code> line.</li>
     <li><strong>Check the loop seam in the ROM, not in Furnace.</strong> Keep VGM loop on. If the seam is wrong, the export's "loop trail" setting is the first thing to try.</li>
-    <li><strong>Stay off PCM channel 1 for SFX</strong> unless you mean to cut the drums.</li>
+    <li><strong>Stay off PCM channel 1 for SFX</strong> unless you mean to cut the drums. <code>SOUND_PCM_CH_AUTO</code> falls back to channel 1 when 2 and 3 are busy, so name channel 2 or 3, or keep AUTO effects at priority 6 or lower.</li>
     <li><strong>Reset after flipping the region switch.</strong> XGM2 works out its tempo ratio when a track loads.</li>
     <li><strong>Pan checks need the headphone jack.</strong> The rear output is mono, and missing on most VA6.8 units.</li>
     <li><strong>The grit is the console.</strong> The ladder effect is expected on your board. Mix with it, don't try to fix it.</li>
@@ -980,9 +1001,9 @@ mono edlink.exe reset                                            <span class="c"
     <li><a href="https://github.com/Stephane-D/SGDK">Stephane-D/SGDK</a> and <a href="https://github.com/Stephane-D/SGDK/releases">its releases</a>: v2.11 on 2025-04-02 is the latest tag; master commits as late as 2026-11-21. The readme links JeraDesign's guide for macOS.</li>
     <li><a href="https://github.com/Stephane-D/SGDK/blob/master/changelog.txt">changelog.txt</a>: SGDK 2.10 "adjust music tempo depending PAL or NTSC track info (XGM2)".</li>
     <li><a href="https://github.com/Stephane-D/SGDK/blob/master/bin/xgm2.txt">bin/xgm2.txt</a>: channel budget, PCM format and rates, PCM-only SFX, file format, the 249-sample limit.</li>
-    <li><a href="https://raw.githubusercontent.com/Stephane-D/SGDK/master/bin/rescomp.txt">bin/rescomp.txt</a>: <code>XGM2</code> and <code>WAV</code> syntax, accepted rates.</li>
+    <li><a href="https://raw.githubusercontent.com/Stephane-D/SGDK/master/bin/rescomp.txt">bin/rescomp.txt</a>: <code>XGM2</code> and <code>WAV</code> syntax, documented rates. rescomp's <a href="https://github.com/Stephane-D/SGDK/blob/master/tools/rescomp/src/sgdk/rescomp/processor/WavProcessor.java">WavProcessor.java</a> parses the rate without checking it.</li>
     <li><a href="https://github.com/Stephane-D/SGDK/blob/master/inc/snd/xgm2.h">inc/snd/xgm2.h</a> and <a href="https://github.com/Stephane-D/SGDK/blob/master/src/snd/xgm2.c">src/snd/xgm2.c</a>: the API, priorities, tempo set from the track flag at load.</li>
-    <li>xgm2tool sources: <a href="https://github.com/Stephane-D/SGDK/blob/master/tools/xgm2tool/src/sgdk/xgm2tool/format/VGM.java">VGM.java</a> (header rate 50 means PAL), <a href="https://github.com/Stephane-D/SGDK/blob/master/tools/xgm2tool/src/sgdk/xgm2tool/format/XGMSample.java">XGMSample.java</a> (resampling to 13,300 or 6,650 Hz), <a href="https://github.com/Stephane-D/SGDK/blob/master/tools/xgm2tool/src/sgdk/xgm2tool/Launcher.java">Launcher.java</a> (options).</li>
+    <li>xgm2tool sources: <a href="https://github.com/Stephane-D/SGDK/blob/master/tools/xgm2tool/src/sgdk/xgm2tool/format/VGM.java">VGM.java</a> (header rate 50 means PAL), <a href="https://github.com/Stephane-D/SGDK/blob/master/tools/xgm2tool/src/sgdk/xgm2tool/format/XGMSample.java">XGMSample.java</a> (resampling from the rate the VGM played a sample at to 13,300 or 6,650 Hz), <a href="https://github.com/Stephane-D/SGDK/blob/master/tools/xgm2tool/src/sgdk/xgm2tool/format/SampleBank.java">SampleBank.java</a> (one rate per sample, averaged when it changes), <a href="https://github.com/Stephane-D/SGDK/blob/master/tools/xgm2tool/src/sgdk/xgm2tool/Launcher.java">Launcher.java</a> (options).</li>
     <li><a href="https://github.com/Stephane-D/SGDK/tree/master/sample/snd/sound-test">sample/snd/sound-test</a> and <a href="https://github.com/Stephane-D/SGDK/tree/master/project/template">project/template</a>: resource and API usage the code here is modeled on.</li>
   </ul>
   <h3>Mac toolchain</h3>
@@ -994,7 +1015,7 @@ mono edlink.exe reset                                            <span class="c"
   <h3>Furnace</h3>
   <ul class="sources">
     <li><a href="https://github.com/tildearrow/furnace/releases">Releases</a>: v0.6.8.3, 2025-06-12, with <code>furnace-0.6.8.3-mac-arm64.dmg</code>.</li>
-    <li>Docs at v0.6.8.3: <a href="https://github.com/tildearrow/furnace/blob/master/doc/7-systems/ym2612.md">ym2612.md</a> (Chip type, DAC interrupt simulation), <a href="https://github.com/tildearrow/furnace/blob/master/doc/2-interface/export.md">export.md</a>, <a href="https://github.com/tildearrow/furnace/blob/v0.6.8.3/doc/2-interface/song-info.md">song-info.md</a> (tick rate, speed), <a href="https://github.com/tildearrow/furnace/blob/v0.6.8.3/doc/1-intro/quickstart.md">quickstart.md</a>, <a href="https://github.com/tildearrow/furnace/blob/v0.6.8.3/doc/6-sample/README.md">sample editor</a>, <a href="https://github.com/tildearrow/furnace/blob/v0.6.8.3/doc/7-systems/sms.md">sms.md</a>, <a href="https://github.com/tildearrow/furnace/blob/v0.6.8.3/doc/3-pattern/effects.md">effects.md</a>.</li>
+    <li>Docs at v0.6.8.3: <a href="https://github.com/tildearrow/furnace/blob/v0.6.8.3/doc/7-systems/ym2612.md">ym2612.md</a> (Chip type, DAC interrupt simulation), <a href="https://github.com/tildearrow/furnace/blob/v0.6.8.3/doc/2-interface/export.md">export.md</a>, <a href="https://github.com/tildearrow/furnace/blob/v0.6.8.3/doc/2-interface/song-info.md">song-info.md</a> (tick rate, speed), <a href="https://github.com/tildearrow/furnace/blob/v0.6.8.3/doc/1-intro/quickstart.md">quickstart.md</a>, <a href="https://github.com/tildearrow/furnace/blob/v0.6.8.3/doc/6-sample/README.md">sample editor</a>, <a href="https://github.com/tildearrow/furnace/blob/v0.6.8.3/doc/7-systems/sms.md">sms.md</a>, <a href="https://github.com/tildearrow/furnace/blob/v0.6.8.3/doc/3-pattern/effects.md">effects.md</a>.</li>
     <li><a href="https://github.com/tildearrow/furnace/blob/v0.6.8.3/src/engine/vgmOps.cpp">src/engine/vgmOps.cpp</a>: the tick rate goes into the VGM header. <a href="https://github.com/tildearrow/furnace/blob/v0.6.8.3/src/gui/presets.cpp">src/gui/presets.cpp</a>: preset names.</li>
   </ul>
   <h3>Emulators</h3>
@@ -1018,7 +1039,7 @@ mono edlink.exe reset                                            <span class="c"
   <ul class="sources">
     <li><a href="https://en.wikipedia.org/wiki/Sonic_Free_Riders">Wikipedia: Sonic Free Riders</a> and <a href="https://vgmdb.net/album/21988">VGMdb: WM-0639</a>: composers.</li>
     <li><a href="http://www.originalsoundversion.com/everybodys-super-sonic-racing-sonic-free-riders-soundtrack-review/">Original Sound Version review</a>: "electronic/rock fusion" ("Free"), "303 sounds, driving percussion, and trancey synth lines" ("Theme of Metal City").</li>
-    <li><a href="https://chordu.com/chords-tabs-free-main-theme-of-sonic-free-riders-chris-madin-version--id_DbLTQOC8Np0">ChordU</a>: "Free" at 150.15 BPM.</li>
+    <li><a href="https://chordu.com/chords-tabs-free-main-theme-of-sonic-free-riders-chris-madin-version--id_DbLTQOC8Np0">ChordU</a>: an automated analysis of a cover of "Free" (Chris Madin's version), at 150.15 BPM.</li>
   </ul>
 
   <div class="box warn" id="unverified">
@@ -1027,7 +1048,7 @@ mono edlink.exe reset                                            <span class="c"
       <li><strong>All code and commands.</strong> Nothing was compiled or run.</li>
       <li><strong>The region mod's clock.</strong> Whether your mod added an NTSC oscillator depends on your console. The 16-cent figure is arithmetic from the two published clock rates.</li>
       <li><strong>Instrument starting points, the song form and the SFX ideas</strong> are suggestions, not tested patches.</li>
-      <li><strong>Style descriptors</strong> beyond the quoted review ("industrial beats", "looping guitar riffs") describe this course's target sound, not a sourced description of the soundtrack.</li>
+      <li><strong>Style descriptors</strong> beyond the quoted review ("techno/rock fusion", "acid-style FM bass", "looping FM guitar riffs") describe this course's target sound; this page doesn't source them as descriptions of the soundtrack. <a href="../">The primer</a> cites further reviews.</li>
     </ul>
   </div>
 </section>
