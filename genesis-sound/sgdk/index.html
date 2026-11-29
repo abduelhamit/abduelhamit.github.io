@@ -139,9 +139,11 @@ a { color: var(--accent-fg); }
   }
   @media (min-width: 960px) {
     .wrap { grid-template-columns: 13rem minmax(0, 1fr); }
-    nav.toc { position: sticky; top: 1.5rem; align-self: start; max-height: calc(100vh - 3rem); overflow: auto; }
+    .wrap > header { grid-column: 2; grid-row: 1; }
+    nav.toc { grid-column: 1; grid-row: 1 / span 2; position: sticky; top: 1.5rem; align-self: start; max-height: calc(100vh - 3rem); overflow: auto; }
+    .wrap > main { grid-column: 2; grid-row: 2; }
   }
-  main { min-width: 0; }
+  header, main { min-width: 0; }
   main p, main li, main dd, .lede { max-width: 42rem; }
 
   nav.toc { font: .88rem/1.5 var(--font-heading); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: .9rem 1rem; }
@@ -240,6 +242,28 @@ a { color: var(--accent-fg); }
 <body>
 <div class="wrap">
 
+<header>
+  <p class="eyebrow">Genesis sound course · SGDK track</p>
+  <h1>Genesis sound with SGDK and XGM2</h1>
+  <p class="lede">Compose in a tracker on your Mac, let SGDK's XGM2 driver play it on the Mega Drive's Z80, and fire sound effects from C. Six milestones over 4–6 weeks take one original song from an empty project to your own console.</p>
+
+  <div class="box warn" role="note">
+    <div class="box-title">Nothing here was run</div>
+    <p>No command or line of code on this page was compiled or executed while writing it. Everything follows the cited docs and SGDK's own samples, but treat it as unverified; sections with code carry an <span class="badge" style="margin-left:0">Untested</span> label. Facts were checked on 2026-11-29. What I could not confirm is listed under <a href="#unverified">Sources</a>.</p>
+  </div>
+
+  <div class="box tldr" id="tldr">
+    <div class="box-title">TL;DR</div>
+    <ul>
+      <li><strong>Pipeline:</strong> compose in Furnace 0.6.8.3 (Sega Genesis preset, chip type YM2612, 60 Hz tick rate), export VGM, and list the file as an <code>XGM2</code> resource. SGDK's rescomp converts it; <code>XGM2_play()</code> plays and loops it.</li>
+      <li><strong>Budget:</strong> XGM2 gives you 5 FM + 3 PCM + 4 PSG channels. PCM is mixed into FM6's DAC. Music drums use PCM channel 1.</li>
+      <li><strong>SFX are PCM only.</strong> Design them in Furnace, render to WAV at 13,300 Hz, and play them on PCM channels 2–3 with <code>XGM2_playPCMEx()</code> (16 priority levels).</li>
+      <li><strong>Toolchain:</strong> on Apple Silicon follow JeraDesign's guide (the <code>jeradesign/sgdk-tools</code> tap with GCC 13) and install a JDK. Homebrew's own <code>m68k-elf-gcc</code> is GCC 16, which breaks SGDK's sound.</li>
+      <li><strong>Testing:</strong> BlastEm 1.0.0 and ares v148, then your PAL Model 1 through a Mega EverDrive X3, at 50 and 60 Hz, listening through the headphone jack.</li>
+    </ul>
+  </div>
+</header>
+
 <nav class="toc" aria-label="On this page">
   <div class="label">On this page</div>
   <ol>
@@ -264,27 +288,7 @@ a { color: var(--accent-fg); }
 </nav>
 
 <main>
-<header>
-  <p class="eyebrow">Genesis sound course · SGDK track</p>
-  <h1>Genesis sound with SGDK and XGM2</h1>
-  <p class="lede">Compose in a tracker on your Mac, let SGDK's XGM2 driver play it on the Mega Drive's Z80, and fire sound effects from C. Six milestones over 4–6 weeks take one original song from an empty project to your own console.</p>
 
-  <div class="box warn" role="note">
-    <div class="box-title">Nothing here was run</div>
-    <p>No command or line of code on this page was compiled or executed while writing it. Everything follows the cited docs and SGDK's own samples, but treat it as unverified; sections with code carry an <span class="badge" style="margin-left:0">Untested</span> label. Facts were checked on 2026-11-29. What I could not confirm is listed under <a href="#unverified">Sources</a>.</p>
-  </div>
-
-  <div class="box tldr" id="tldr">
-    <div class="box-title">TL;DR</div>
-    <ul>
-      <li><strong>Pipeline:</strong> compose in Furnace 0.6.8.3 (Sega Genesis preset, chip type YM2612, 60 Hz tick rate), export VGM, and list the file as an <code>XGM2</code> resource. SGDK's rescomp converts it; <code>XGM2_play()</code> plays and loops it.</li>
-      <li><strong>Budget:</strong> XGM2 gives you 5 FM + 3 PCM + 4 PSG channels. PCM is mixed into FM6's DAC. Music drums use PCM channel 1.</li>
-      <li><strong>SFX are PCM only.</strong> Design them in Furnace, render to WAV at 13,300 Hz, and play them on PCM channels 2–3 with <code>XGM2_playPCMEx()</code> (16 priority levels).</li>
-      <li><strong>Toolchain:</strong> on Apple Silicon follow JeraDesign's guide (the <code>jeradesign/sgdk-tools</code> tap with GCC 13) and install a JDK. Homebrew's own <code>m68k-elf-gcc</code> is GCC 16, which breaks SGDK's sound.</li>
-      <li><strong>Testing:</strong> BlastEm 1.0.0 and ares v148, then your PAL Model 1 through a Mega EverDrive X3, at 50 and 60 Hz, listening through the headphone jack.</li>
-    </ul>
-  </div>
-</header>
 
 <section id="before">
   <h2>Before you start</h2>
@@ -327,7 +331,7 @@ a { color: var(--accent-fg); }
         <text class="d-t" x="784" y="80">Test</text>
         <text class="d-s" x="784" y="102">BlastEm 1.0.0</text>
         <text class="d-s" x="784" y="122">ares v148</text>
-        <text class="d-s" x="784" y="142">console, 50 + 60 Hz</text>
+        <text class="d-s" x="784" y="142">console, 50/60 Hz</text>
 
         <path class="d-line" marker-end="url(#arr)" d="M220 62 H248"/>
         <path class="d-line" marker-end="url(#arr)" d="M400 62 H428"/>
