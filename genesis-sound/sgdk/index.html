@@ -864,7 +864,7 @@ mono edlink.exe reset                                            <span class="c"
     <table>
       <thead><tr><th>Where</th><th>60 Hz</th><th>50 Hz</th></tr></thead>
       <tbody>
-        <tr><td>BlastEm 1.0.0</td><td>System Settings: Default Region U or J</td><td>Default Region E and Force Selected Region on. Set Model to "Gen/MD 1 VA6", which has the discrete YM2612 and TMSS.</td></tr>
+        <tr><td>BlastEm 1.0.0</td><td>System Settings: Default Region U or J</td><td>Default Region E and Force Selected Region on. Set Model to "Gen/MD 1 VA6", which has the discrete YM2612 and TMSS. Leave Audio settings → FM DAC on "Default for Model": for a discrete chip that applies BlastEm's DAC zero offset, its emulation of the ladder effect. Pick "Linear" to hear the same music without it.</td></tr>
         <tr><td>ares v148</td><td>Boot Options → Region Preference: an NTSC-first order</td><td>Region Preference: a PAL-first order</td></tr>
         <tr><td>Console</td><td>switch to NTSC-US, then NTSC-J; reset</td><td>switch to PAL; reset</td></tr>
       </tbody>
@@ -999,7 +999,7 @@ mono edlink.exe reset                                            <span class="c"
   </ul>
   <h3>Emulators</h3>
   <ul class="sources">
-    <li><a href="https://www.retrodev.com/blastem/">BlastEm</a>: <a href="https://www.retrodev.com/blastem/downloads.html">downloads</a> (1.0.0 on 2026-09-11; Mac build x86-64 only, "for ARM use Homebrew"), <a href="https://www.retrodev.com/blastem/changes.html">changelog</a>, <a href="https://www.retrodev.com/blastem/features.html">features</a>. Key bindings, models and settings names come from the <a href="https://www.retrodev.com/repos/blastem">repository</a> (<code>default.cfg</code>, <code>systems.cfg</code>, the Nuklear UI).</li>
+    <li><a href="https://www.retrodev.com/blastem/">BlastEm</a>: <a href="https://www.retrodev.com/blastem/downloads.html">downloads</a> (1.0.0 on 2026-09-11; Mac build x86-64 only, "for ARM use Homebrew"), <a href="https://www.retrodev.com/blastem/changes.html">changelog</a>, <a href="https://www.retrodev.com/blastem/features.html">features</a>. Key bindings, models, settings names and the FM DAC behavior come from the <a href="https://www.retrodev.com/repos/blastem/file/v1.0.0/">v1.0.0 release source</a> (<code>default.cfg</code>, <code>systems.cfg</code>, <code>genesis.c</code>, <code>ym2612.c</code>, the Nuklear UI).</li>
     <li><a href="https://github.com/ares-emulator/ares/releases">ares releases</a>: v148, 2026-05-30, <code>ares-macos-universal.zip</code>. Region Preference from <code>desktop-ui/presentation/presentation.cpp</code> at v148.</li>
   </ul>
   <h3>Hardware</h3>
@@ -1025,7 +1025,6 @@ mono edlink.exe reset                                            <span class="c"
     <div class="box-title">Could not confirm</div>
     <ul>
       <li><strong>All code and commands.</strong> Nothing was compiled or run.</li>
-      <li><strong>BlastEm details</strong> (keys <kbd>o</kbd>, <kbd>m</kbd>, <kbd>u</kbd>; the System Settings names; the "Gen/MD 1 VA6" model) come from the repository's current tip, not the 1.0.0 release. Whether that model reproduces the ladder effect is unconfirmed.</li>
       <li><strong>The region mod's clock.</strong> Whether your mod added an NTSC oscillator depends on your console. The 16-cent figure is arithmetic from the two published clock rates.</li>
       <li><strong>Instrument starting points, the song form and the SFX ideas</strong> are suggestions, not tested patches.</li>
       <li><strong>Style descriptors</strong> beyond the quoted review ("industrial beats", "looping guitar riffs") describe this course's target sound, not a sourced description of the soundtrack.</li>

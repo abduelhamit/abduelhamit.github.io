@@ -2689,8 +2689,9 @@ mono edlink.exe usbrd --print           # print what your ROM sends back over US
   <li><strong>BlastEm 1.0.0</strong> (2026-09-11), from Homebrew. Daily work: VGM logging (<kbd>m</kbd>), an
     oscilloscope view (<kbd>o</kbd>), a debugger with breakpoints, a scripting language and watchpoints on
     68000 memory and the VDP (<kbd>u</kbd>, or <code>-d</code> at start), and a GDB remote stub
-    (<code>-D</code>). The 1.0.0 README documents the debugger for the main CPU; I could not confirm how to
-    debug the Z80 there, so try <code>help</code> in the debugger.</li>
+    (<code>-D</code>). For the Z80 player, type <code>z80</code> in the debugger to switch to the Z80 context
+    (or <code>z80 COMMAND</code> to run a single Z80 command); the Z80 command set has its own
+    <code>watchpoint ADDRESS [SIZE]</code>.</li>
   <li><strong>ares v148</strong>, universal macOS build. An accuracy cross-check: when BlastEm and ares
     disagree, the console decides.</li>
 </ul>
@@ -2879,7 +2880,8 @@ mono edlink.exe usbrd --print           # print what your ROM sends back over US
     <a href="https://www.retrodev.com/blastem/downloads.html">downloads</a> (Mac build x86-64 only),
     <a href="https://www.retrodev.com/blastem/changes.html">changelog</a> (VGM logging, oscilloscope,
     watchpoints), <a href="https://www.retrodev.com/repos/blastem/file/v1.0.0/README">README</a> and
-    <code>default.cfg</code> of v1.0.0 (keys, debugger, GDB stub, region), and the
+    <code>default.cfg</code> and <a href="https://www.retrodev.com/repos/blastem/file/v1.0.0/debug.c">debug.c</a> of v1.0.0
+    (keys, debugger including the <code>z80</code> command and Z80 watchpoints, GDB stub, region), and the
     <a href="https://formulae.brew.sh/formula/blastem">Homebrew formula</a> (arm64 bottles).</li>
   <li><a href="https://github.com/ares-emulator/ares/releases">ares releases</a>: v148, 2026-05-30,
     <code>ares-macos-universal.zip</code>; Homebrew cask <code>ares-emulator</code>.</li>
@@ -2939,7 +2941,7 @@ mono edlink.exe usbrd --print           # print what your ROM sends back over US
     <li>The tempo of "Free" (about 150 BPM) comes from automated tempo estimates, not an official source.
       Note that "Free" itself is by Jun Senoue; Sawada and Sakurai wrote the background score.</li>
     <li>Whether BlastEm, ares or the EverDrive warn about a bad header checksum (no documentation found).</li>
-    <li>How to debug the Z80 in BlastEm 1.0.0, and ares v148's region menu path.</li>
+    <li>ares v148's region menu path.</li>
     <li>The player's real sample rate on hardware (bank wait states, bus holds); exercise 1 of milestone 5
       measures it.</li>
     <li>That AS builds from source on Apple Silicon (the README lists macOS x86-64; CI ships an arm64 build).</li>
